@@ -5,22 +5,28 @@ import java.util.regex.Pattern;
 
 public class clientregister {
 
-    static final String CLIENT_FILE = "CLIENT.txt";
-    static final int CLIENT_ID_LENGTH = 8;
-    static final Pattern EMAIL_PATTERN = Pattern.compile("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$");
-    static final Pattern PHONE_PATTERN = Pattern.compile("^(09)\\d{9}$");
 
-    public static String last_name, first_name, address, email, phoneNumber;
+    private static final String CLIENT_FILE = finals_c1a_cabauatan_candelaria_vivas.CLIENT_FILE;
+    private static final int CLIENT_ID_LENGTH = 8;
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$");
+    private static final Pattern PHONE_PATTERN = Pattern.compile("^(09)\\d{9}$");
+    private static final Scanner sc = finals_c1a_cabauatan_candelaria_vivas.sc;
+
+    private static String last_name, first_name, address, email, phoneNumber;
+
+
 
 
     public static void main(String[] args) {
+
+        finals_c1a_cabauatan_candelaria_vivas.initializeFiles();
+
         try {
             registerClient(false, true,true,true,true);
 
-            boolean correct_info = false;
-            while (!correct_info) {
-                correct_info = doubleCheck(last_name, first_name, address, email, phoneNumber);
-            }
+            do {
+                System.out.println("Let's check your information.");
+            } while (!doubleCheck(last_name, first_name, address, email, phoneNumber));
 
             String clientId = generateClientId();
 
@@ -35,9 +41,9 @@ public class clientregister {
         }
     }
 
-    public static void registerClient(boolean retry, boolean name_change, boolean address_change, boolean email_change, boolean phone_change) throws IOException {
+    private static void registerClient(boolean retry, boolean name_change, boolean address_change, boolean email_change, boolean phone_change) throws IOException {
 
-        Scanner scanner = new Scanner(System.in);
+
         if (!retry) {
             System.out.println("Client Registration");
             System.out.println("-------------------");
@@ -50,17 +56,17 @@ public class clientregister {
             last_name = "";
             first_name = "";
             System.out.print("Enter your last name: ");
-            last_name = scanner.nextLine();
+            last_name = sc.nextLine();
             while (last_name.isEmpty()) {
                 System.out.println("Name cannot be empty. Please enter your last name:");
-                last_name = scanner.nextLine();
+                last_name = sc.nextLine();
             }
 
             System.out.print("Enter your first name: ");
-            first_name = scanner.nextLine();
+            first_name = sc.nextLine();
             while (first_name.isEmpty()) {
                 System.out.println("Name cannot be empty. Please enter your first name:");
-                first_name = scanner.nextLine();
+                first_name = sc.nextLine();
             }
         }
 
@@ -68,10 +74,10 @@ public class clientregister {
         if (address_change) {
             address = "";
             System.out.print("Enter your address: ");
-            address = scanner.nextLine();
+            address = sc.nextLine();
             while (address.isEmpty()) {
                 System.out.println("Address cannot be empty. Please enter your address:");
-                address = scanner.nextLine();
+                address = sc.nextLine();
             }
         }
 
@@ -81,7 +87,7 @@ public class clientregister {
             boolean validEmail = false;
             while (!validEmail) {
                 System.out.print("Enter your email: ");
-                email = scanner.nextLine();
+                email = sc.nextLine();
                 if (isValidEmail(email)) {
                     validEmail = true;
                 } else {
@@ -96,7 +102,7 @@ public class clientregister {
             boolean validPhoneNumber = false;
             while (!validPhoneNumber) {
                 System.out.print("Enter your Philippine phone number (e.g., 09123456789): ");
-                phoneNumber = scanner.nextLine();
+                phoneNumber = sc.nextLine();
                 if (isValidPhoneNumber(phoneNumber)) {
                     validPhoneNumber = true;
                 } else {
@@ -108,7 +114,7 @@ public class clientregister {
 
     }
 
-    public static boolean isValidEmail(String email) {
+    private static boolean isValidEmail(String email) {
         if (email == null) {
             return false;
         }
@@ -116,18 +122,17 @@ public class clientregister {
         return matcher.matches();
     }
 
-    public static boolean isValidPhoneNumber(String number) {
+    private static boolean isValidPhoneNumber(String number) {
         if (number == null) {
             return false;
         }
         Matcher matcher = PHONE_PATTERN.matcher(number);
         return matcher.matches();
     }
-    public static String generateClientId() throws IOException {
+    private static String generateClientId() throws IOException {
         String year = String.valueOf(Calendar.getInstance().get(Calendar.YEAR));
         String randomPart = generateRandomNumber(CLIENT_ID_LENGTH);
         String clientId = "CL" + year + randomPart;
-        clientId = "CL202587648158";
 
         while (isClientIdExists(clientId)) {
             randomPart = generateRandomNumber(CLIENT_ID_LENGTH);
@@ -136,7 +141,7 @@ public class clientregister {
         return clientId;
     }
 
-    public static String generateRandomNumber(int length) {
+    private static String generateRandomNumber(int length) {
         Random random = new Random();
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < length; i++) {
@@ -145,7 +150,7 @@ public class clientregister {
         return sb.toString();
     }
 
-    public static boolean isClientIdExists(String clientId) throws IOException {
+    private static boolean isClientIdExists(String clientId) throws IOException {
         File file = new File(CLIENT_FILE);
         if (!file.exists()) {
             return false; 
@@ -164,8 +169,7 @@ public class clientregister {
         return false; 
     }
 
-    public static boolean doubleCheck(String last_name, String first_name, String address, String email, String phoneNumber) {
-        Scanner sc = new Scanner(System.in);
+    private static boolean doubleCheck(String last_name, String first_name, String address, String email, String phoneNumber) {
 
         System.out.println("--------------------------");
         System.out.println("Name: " + last_name + ", " + first_name);
@@ -186,15 +190,14 @@ public class clientregister {
         boolean correct_info = false;
         if (change_infochoice == 'y') {
             correct_info = true;
-        } else if (change_infochoice == 'n') {
-            correct_info = false;
+        } else {
             changeWhichClient();
         }
         return correct_info;
     }
 
-    public static void changeWhichClient() {
-        Scanner sc = new Scanner(System.in);
+    private static void changeWhichClient() {
+
         byte choice = 0;
 
         do {
@@ -263,7 +266,7 @@ public class clientregister {
 
     }
 
-    public static void saveClientToFile(String last_name, String first_name, String address, String email, String phoneNumber, String clientId) throws IOException {
+    private static void saveClientToFile(String last_name, String first_name, String address, String email, String phoneNumber, String clientId) throws IOException {
         File file = new File(CLIENT_FILE);
         FileWriter fw = new FileWriter(file, true);
         PrintWriter pw = new PrintWriter(fw);
