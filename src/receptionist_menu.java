@@ -2,7 +2,7 @@ import java.io.*;
 import java.util.Scanner;
 
 
-public class receptionistMenu {
+public class receptionist_menu {
 
     private static final String CLIENT_FILE = finals_c1a_cabauatan_candelaria_vivas.CLIENT_FILE;
     private static final Scanner sc = finals_c1a_cabauatan_candelaria_vivas.sc;

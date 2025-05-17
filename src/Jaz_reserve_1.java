@@ -2,10 +2,10 @@ import java.util.InputMismatchException;
 import java.util.Scanner;
 import java.io.*;
 
-public class Main {
+public class Jaz_reserve_1 {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        File file = new File("reserve.txt");
+        File file = new File("RESERVE.txt");
 
         try {
             if (file.createNewFile()) {

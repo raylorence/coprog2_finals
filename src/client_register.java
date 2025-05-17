@@ -3,7 +3,7 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class clientregister {
+public class client_register {
 
 
     private static final String CLIENT_FILE = finals_c1a_cabauatan_candelaria_vivas.CLIENT_FILE;
@@ -12,42 +12,53 @@ public class clientregister {
     private static final Pattern PHONE_PATTERN = Pattern.compile("^(09)\\d{9}$");
     private static final Scanner sc = finals_c1a_cabauatan_candelaria_vivas.sc;
 
-    private static String last_name, first_name, address, email, phoneNumber;
-
-
+    private static String last_name, first_name, address, email, phoneNumber, PIN;
 
 
     public static void main(String[] args) {
 
+        clientRegistration();
+    }
+
+    public static void clientRegistration() {
+
         finals_c1a_cabauatan_candelaria_vivas.initializeFiles();
 
         try {
-            registerClient(false, true,true,true,true);
+            registerClient(false, true,true,true,true, true);
 
             do {
                 System.out.println("Let's check your information.");
-            } while (!doubleCheck(last_name, first_name, address, email, phoneNumber));
+            } while (!doubleCheck(last_name, first_name, address, email, phoneNumber, PIN));
 
             String clientId = generateClientId();
 
 
-            saveClientToFile(last_name, first_name, address, email, phoneNumber, clientId);
+            saveClientToFile(last_name, first_name, address, email, phoneNumber, clientId, PIN);
 
             System.out.println("Client registration successful!");
             System.out.println("Your Client ID is: " + clientId);
 
+
         } catch (IOException e) {
             System.err.println("An error occurred: " + e.getMessage());
         }
+
+        System.out.println("Press enter to continue...");
+        sc.nextLine(); sc.nextLine();
+
     }
 
-    private static void registerClient(boolean retry, boolean name_change, boolean address_change, boolean email_change, boolean phone_change) throws IOException {
+
+    private static void registerClient(boolean retry, boolean name_change, boolean address_change, boolean email_change, boolean phone_change, boolean PIN_change) throws IOException {
 
 
         if (!retry) {
             System.out.println("Client Registration");
             System.out.println("-------------------");
             System.out.println("Personal Info:");
+        } else {
+            System.out.println("Please type your information correctly.");
         }
 
 
@@ -111,6 +122,59 @@ public class clientregister {
             }
         }
 
+        if (PIN_change) {
+            PIN = "";
+            int PINnum = 0;
+            for (boolean rePIN = false, validPin = false; !validPin; ) {
+                String firstPrint = ("Enter your 6-Digit PIN: ");
+                String rePrint = ("Re-enter your 6-Digit PIN: ");
+                for (byte fail_ctr = 0; !validPin; ) {
+                    try {
+                        System.out.print(rePIN ? rePrint : firstPrint);
+                        PINnum = sc.nextInt();
+                    } catch (Exception e) {
+                        System.out.println("Invalid PIN format. Please enter a valid PIN.");
+                        sc.nextLine();
+                        continue;
+                    }
+
+                    if (rePIN) {
+                        if (PIN.equals(Integer.toString(PINnum))) {
+                            validPin = true;
+                        } else {
+                            System.out.println("PIN does not match.");
+                            fail_ctr++;
+                            if (fail_ctr >= 3) {
+                                System.out.print("Change PIN? (Y/N): ");
+                                char pinchange = sc.next().toLowerCase().charAt(0);
+
+                                while (pinchange != 'y' && pinchange != 'n') {
+                                    System.out.println("Invalid. Please enter (Y/N)");
+                                    System.out.print("Change PIN? (Y/N): ");
+                                    pinchange = sc.next().toLowerCase().charAt(0);
+                                }
+
+                                if (pinchange == 'y') {
+                                    fail_ctr = 0;
+                                    rePIN = false;
+                                }
+                            }
+                            continue;
+                        }
+                    }
+
+                    PIN = Integer.toString(PINnum);
+                    if (PIN.length() != 6) {
+                        System.out.println("PIN must be 6 digits.");
+                        PIN = "";
+                        continue;
+                    } else {
+                        rePIN = true;
+                    }
+                }
+            }
+        }
+
 
     }
 
@@ -131,20 +195,20 @@ public class clientregister {
     }
     private static String generateClientId() throws IOException {
         String year = String.valueOf(Calendar.getInstance().get(Calendar.YEAR));
-        String randomPart = generateRandomNumber(CLIENT_ID_LENGTH);
+        String randomPart = generateRandomNumber();
         String clientId = "CL" + year + randomPart;
 
         while (isClientIdExists(clientId)) {
-            randomPart = generateRandomNumber(CLIENT_ID_LENGTH);
+            randomPart = generateRandomNumber();
             clientId = "CL" + year + randomPart;
         }
         return clientId;
     }
 
-    private static String generateRandomNumber(int length) {
+    private static String generateRandomNumber() {
         Random random = new Random();
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < length; i++) {
+        for (int i = 0; i < client_register.CLIENT_ID_LENGTH; i++) {
             sb.append(random.nextInt(10)); 
         }
         return sb.toString();
@@ -169,13 +233,14 @@ public class clientregister {
         return false; 
     }
 
-    private static boolean doubleCheck(String last_name, String first_name, String address, String email, String phoneNumber) {
+    private static boolean doubleCheck(String last_name, String first_name, String address, String email, String phoneNumber, String PIN) {
 
         System.out.println("--------------------------");
         System.out.println("Name: " + last_name + ", " + first_name);
         System.out.println("Address: " + address);
         System.out.println("Email: " + email);
         System.out.println("Phone Number: " + phoneNumber);
+        System.out.println("PIN: " + PIN);
         System.out.println("--------------------------");
 
         System.out.println("Are you sure your information is correct? (Y/N)");
@@ -207,11 +272,12 @@ public class clientregister {
                 System.out.println("2. Address");
                 System.out.println("3. Email");
                 System.out.println("4. Phone Number");
-                System.out.println("5. All Information");
+                System.out.println("5. PIN");
+                System.out.println("6. All Information");
                 choice = sc.nextByte();
 
-                if (choice > 5 || choice < 1) {
-                    System.out.println("Invalid input. Please enter between 1 and 5.");
+                if (choice > 6 || choice < 1) {
+                    System.out.println("Invalid input. Please enter between 1 and 6.");
                 }
 
             }
@@ -219,12 +285,12 @@ public class clientregister {
                 System.out.println("Invalid input. Please try again.");
                 sc.nextLine();
             }
-        } while (choice > 5 || choice < 1);
+        } while (choice > 6 || choice < 1);
 
         switch (choice) {
             case 1: {
                 try {
-                    registerClient(true, true,false,false,false);
+                    registerClient(true, true,false,false,false, false);
                 } catch (IOException e) {
                     System.err.println("An error occurred: " + e.getMessage());
                 }
@@ -232,7 +298,7 @@ public class clientregister {
             }
             case 2: {
                 try {
-                    registerClient(true, false,true,false,false);
+                    registerClient(true, false,true,false,false, false);
                 } catch (IOException e) {
                     System.err.println("An error occurred: " + e.getMessage());
                 }
@@ -240,7 +306,7 @@ public class clientregister {
             }
             case 3: {
                 try {
-                    registerClient(true, false,false,true,false);
+                    registerClient(true, false,false,true,false, false);
                 } catch (IOException e) {
                     System.err.println("An error occurred: " + e.getMessage());
                 }
@@ -248,15 +314,23 @@ public class clientregister {
             }
             case 4: {
                 try {
-                    registerClient(true, false,false,false,true);
+                    registerClient(true, false,false,false,true, false);
                 } catch (IOException e) {
                     System.err.println("An error occurred: " + e.getMessage());
                 }
                 break;
             }
-            case 5: {
+            case 5 : {
                 try {
-                    registerClient(true, true,true,true,true);
+                    registerClient(true, false,false,false,false, true);
+                } catch (IOException e) {
+                    System.err.println("An error occurred: " + e.getMessage());
+                }
+                break;
+            }
+            case 6: {
+                try {
+                    registerClient(true, true,true,true,true, true);
                 } catch (IOException e) {
                     System.err.println("An error occurred: " + e.getMessage());
                 }
@@ -266,7 +340,7 @@ public class clientregister {
 
     }
 
-    private static void saveClientToFile(String last_name, String first_name, String address, String email, String phoneNumber, String clientId) throws IOException {
+    private static void saveClientToFile(String last_name, String first_name, String address, String email, String phoneNumber, String clientId, String PIN) throws IOException {
         File file = new File(CLIENT_FILE);
         FileWriter fw = new FileWriter(file, true);
         PrintWriter pw = new PrintWriter(fw);
@@ -277,6 +351,7 @@ public class clientregister {
         pw.println("Address: " + address);
         pw.println("Email: " + email);
         pw.println("Phone Number: " + phoneNumber);
+        pw.println("PIN: " + PIN);
         pw.println("--------------------------");
         pw.close();
     }

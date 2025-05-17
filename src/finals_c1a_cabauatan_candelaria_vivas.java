@@ -10,6 +10,10 @@ public class finals_c1a_cabauatan_candelaria_vivas {
     public static Scanner sc = new Scanner(System.in);
 
     public static void main(String[] args) {
+        homeMenu();
+    }
+
+    public static void homeMenu() {
         initializeFiles();
 
         System.out.println("=== DLSL Hotel Reservation System ===");
@@ -35,19 +39,18 @@ public class finals_c1a_cabauatan_candelaria_vivas {
         } while(userType > 3 || userType < 1);
 
         switch (userType) {
-            case 1: { // Client
-                clientMenu.main(args);
+            case 1: { // Client Menu
+                client_menu.clientMenu(false);
                 break;
             }
 
-            case 2: { // Receptionist
+            case 2: { // Receptionist Menu
 
             }
 
-            case 3: { // Manager
+            case 3: { // Manager Menu
 
             }
-
 
         }
 
