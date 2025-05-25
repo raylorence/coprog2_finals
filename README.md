@@ -172,7 +172,7 @@ public static int mealOptions(Scanner sc, int totalGuests){
 
 
 
-    public static void reserveCreation(){
+    public static void reserve_creation(){
         Scanner sc = new Scanner(System.in);
         File file = new File("reserve.txt");
         fileReservation(file);

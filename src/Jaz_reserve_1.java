@@ -7,7 +7,7 @@ public class Jaz_reserve_1 {
         Scanner sc = new Scanner(System.in);
         File file = new File("RESERVE.txt");
 
-        try {
+        try { 
             if (file.createNewFile()) {
                 System.out.println("File created successfully.");
             } else {

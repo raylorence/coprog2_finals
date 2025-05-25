@@ -124,14 +124,14 @@ public class client_register {
 
         if (PIN_change) {
             PIN = "";
-            int PINnum = 0;
+            String PINnum = "";
             for (boolean rePIN = false, validPin = false; !validPin; ) {
                 String firstPrint = ("Enter your 6-Digit PIN: ");
                 String rePrint = ("Re-enter your 6-Digit PIN: ");
                 for (byte fail_ctr = 0; !validPin; ) {
                     try {
                         System.out.print(rePIN ? rePrint : firstPrint);
-                        PINnum = sc.nextInt();
+                        PINnum = sc.nextLine();
                     } catch (Exception e) {
                         System.out.println("Invalid PIN format. Please enter a valid PIN.");
                         sc.nextLine();
@@ -139,7 +139,7 @@ public class client_register {
                     }
 
                     if (rePIN) {
-                        if (PIN.equals(Integer.toString(PINnum))) {
+                        if (PIN.equals(PINnum)) {
                             validPin = true;
                         } else {
                             System.out.println("PIN does not match.");
@@ -163,8 +163,10 @@ public class client_register {
                         }
                     }
 
-                    PIN = Integer.toString(PINnum);
-                    if (PIN.length() != 6) {
+                    PIN = PINnum;
+
+
+                    if (!PINnum.matches("\\d{6}")) {
                         System.out.println("PIN must be 6 digits.");
                         PIN = "";
                         continue;
