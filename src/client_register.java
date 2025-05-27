@@ -10,7 +10,7 @@ public class client_register {
     private static final int CLIENT_ID_LENGTH = 8;
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$");
     private static final Pattern PHONE_PATTERN = Pattern.compile("^(09)\\d{9}$");
-    private static final Scanner sc = finals_c1a_cabauatan_candelaria_vivas.sc;
+    private static final Scanner client_register_sc = new Scanner(System.in);
 
     private static String last_name, first_name, address, email, phoneNumber, PIN;
 
@@ -44,12 +44,10 @@ public class client_register {
             System.err.println("An error occurred: " + e.getMessage());
         }
 
-        System.out.println("Press enter to continue...");
-        sc.nextLine(); sc.nextLine();
-
+        client_register_sc.close();
     }
 
-
+    // boolean variables are used to check if the user wants to change information or not.
     private static void registerClient(boolean retry, boolean name_change, boolean address_change, boolean email_change, boolean phone_change, boolean PIN_change) throws IOException {
 
 
@@ -67,17 +65,17 @@ public class client_register {
             last_name = "";
             first_name = "";
             System.out.print("Enter your last name: ");
-            last_name = sc.nextLine();
+            last_name = client_register_sc.nextLine();
             while (last_name.isEmpty()) {
                 System.out.println("Name cannot be empty. Please enter your last name:");
-                last_name = sc.nextLine();
+                last_name = client_register_sc.nextLine();
             }
 
             System.out.print("Enter your first name: ");
-            first_name = sc.nextLine();
+            first_name = client_register_sc.nextLine();
             while (first_name.isEmpty()) {
                 System.out.println("Name cannot be empty. Please enter your first name:");
-                first_name = sc.nextLine();
+                first_name = client_register_sc.nextLine();
             }
         }
 
@@ -85,10 +83,10 @@ public class client_register {
         if (address_change) {
             address = "";
             System.out.print("Enter your address: ");
-            address = sc.nextLine();
+            address = client_register_sc.nextLine();
             while (address.isEmpty()) {
                 System.out.println("Address cannot be empty. Please enter your address:");
-                address = sc.nextLine();
+                address = client_register_sc.nextLine();
             }
         }
 
@@ -98,7 +96,7 @@ public class client_register {
             boolean validEmail = false;
             while (!validEmail) {
                 System.out.print("Enter your email: ");
-                email = sc.nextLine();
+                email = client_register_sc.nextLine();
                 if (isValidEmail(email)) {
                     validEmail = true;
                 } else {
@@ -113,7 +111,7 @@ public class client_register {
             boolean validPhoneNumber = false;
             while (!validPhoneNumber) {
                 System.out.print("Enter your Philippine phone number (e.g., 09123456789): ");
-                phoneNumber = sc.nextLine();
+                phoneNumber = client_register_sc.nextLine();
                 if (isValidPhoneNumber(phoneNumber)) {
                     validPhoneNumber = true;
                 } else {
@@ -131,10 +129,10 @@ public class client_register {
                 for (byte fail_ctr = 0; !validPin; ) {
                     try {
                         System.out.print(rePIN ? rePrint : firstPrint);
-                        PINnum = sc.nextLine();
+                        PINnum = client_register_sc.nextLine();
                     } catch (Exception e) {
                         System.out.println("Invalid PIN format. Please enter a valid PIN.");
-                        sc.nextLine();
+                        client_register_sc.nextLine();
                         continue;
                     }
 
@@ -146,12 +144,12 @@ public class client_register {
                             fail_ctr++;
                             if (fail_ctr >= 3) {
                                 System.out.print("Change PIN? (Y/N): ");
-                                char pinchange = sc.next().toLowerCase().charAt(0);
+                                char pinchange = client_register_sc.next().toLowerCase().charAt(0);
 
                                 while (pinchange != 'y' && pinchange != 'n') {
                                     System.out.println("Invalid. Please enter (Y/N)");
                                     System.out.print("Change PIN? (Y/N): ");
-                                    pinchange = sc.next().toLowerCase().charAt(0);
+                                    pinchange = client_register_sc.next().toLowerCase().charAt(0);
                                 }
 
                                 if (pinchange == 'y') {
@@ -235,6 +233,8 @@ public class client_register {
         return false; 
     }
 
+
+    // double checks if user information is correct.
     private static boolean doubleCheck(String last_name, String first_name, String address, String email, String phoneNumber, String PIN) {
 
         System.out.println("--------------------------");
@@ -246,12 +246,12 @@ public class client_register {
         System.out.println("--------------------------");
 
         System.out.println("Are you sure your information is correct? (Y/N)");
-        char change_infochoice = sc.next().toLowerCase().charAt(0);
+        char change_infochoice = client_register_sc.next().toLowerCase().charAt(0);
 
         while (change_infochoice != 'y' && change_infochoice != 'n') {
             System.out.println("Invalid input. Please try again.");
             System.out.println("Are you sure your information is correct? (Y/N)");
-            change_infochoice = sc.next().toLowerCase().charAt(0);
+            change_infochoice = client_register_sc.next().toLowerCase().charAt(0);
         }
 
         boolean correct_info = false;
@@ -276,7 +276,7 @@ public class client_register {
                 System.out.println("4. Phone Number");
                 System.out.println("5. PIN");
                 System.out.println("6. All Information");
-                choice = sc.nextByte();
+                choice = client_register_sc.nextByte();
 
                 if (choice > 6 || choice < 1) {
                     System.out.println("Invalid input. Please enter between 1 and 6.");
@@ -285,7 +285,7 @@ public class client_register {
             }
             catch (Exception e) {
                 System.out.println("Invalid input. Please try again.");
-                sc.nextLine();
+                client_register_sc.nextLine();
             }
         } while (choice > 6 || choice < 1);
 
