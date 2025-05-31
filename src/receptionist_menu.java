@@ -68,7 +68,7 @@ public class receptionist_menu {
             while ((line = reader.readLine()) != null) {
                 if (line.startsWith("--------------------------")) {
                     if (!newClient) {
-                        System.out.println(); // Add space between clients
+                        System.out.println("------------------------------"); 
                     }
                     newClient = true;
                 } else {
@@ -192,7 +192,7 @@ public class receptionist_menu {
     public static void filterReservationsWithBalance() {
             final String RESERVE_FILE = "RESERVE.txt";
 
-            String[] blocks = new String[10];     
+            String[] blocks = new String[10];
             double[] balances = new double[10];
             int count = 0;
 
@@ -222,7 +222,7 @@ public class receptionist_menu {
                         }
                     }
 
-                    
+
                     if (line.contains("========================================================")) {
                         if (hasBalance) {
 
