@@ -4,10 +4,10 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 
 public class receptionist_menu {
-    // Maximum balance filter value
-    private static double maxBalance = 0;
+
     // Reference to external client file and scanner from another class
     private static final String CLIENT_FILE = finals_c1a_cabauatan_candelaria_vivas.CLIENT_FILE;
+    private static final String RESERVE_FILE = "RESERVE.txt";
     private static final Scanner sc = finals_c1a_cabauatan_candelaria_vivas.sc;
 
     // Main menu for receptionist
@@ -43,17 +43,16 @@ public class receptionist_menu {
                 viewReservationRecords();
                 break;
             case 3:
-                sortReservationsByDate();
+                    sortReservationsByDate();
+
                 break;
             case 4:
-                System.out.print("Enter maximum balance to filter reservations: ");
-                maxBalance = sc.nextDouble();
-                sc.nextLine();
                 filterReservationsWithBalance();
                 break;
             case 5:
                 checkInGuest();
                 break;
+
         }
     }
 
@@ -66,7 +65,6 @@ public class receptionist_menu {
             System.out.println("=== CLIENT INFORMATION ===");
             String line;
             boolean newClient = true;
-
             while ((line = reader.readLine()) != null) {
                 if (line.startsWith("--------------------------")) {
                     if (!newClient) {
@@ -99,8 +97,10 @@ public class receptionist_menu {
 
             while (sc.hasNextLine()) {
                 String data = sc.nextLine();
-                System.out.println(data);// Output each line of reservation file
+                System.out.println(data);
             }
+
+
             sc.close();
         } catch (IOException e) {
             System.out.println("File not found!");
@@ -112,157 +112,161 @@ public class receptionist_menu {
     // Parses and sorts reservation records based on reservation date
     // Allows receptionist to view reservations in chronological order
     public static void sortReservationsByDate() {
-        final String RESERVE_FILE = "RESERVE.txt";
-        SimpleDateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy");
-        List<ManagerFunctions.Reservation> reservationList = new ArrayList<>();
+        String filename = "RESERVE.txt";
 
-        try {
-            BufferedReader reader = new BufferedReader(new FileReader(RESERVE_FILE));
+        String[] reservations = new String[100];
+        int count = 0;
+
+        try (BufferedReader br = new BufferedReader(new FileReader(filename))) {
             String line;
-            String id = null;
-            Date resDate = null;
-            double balance = 0.0;
+            String block = "";
 
-            // Go through each line in the file
-            while ((line = reader.readLine()) != null) {
-
-                // Try to get client ID
-                if (line.startsWith("Client ID:")) {
-                    String[] parts = line.split(":");
-                    if (parts.length > 1) {
-                        id = parts[1].trim();
+            while ((line = br.readLine()) != null) {
+                if (line.contains("========================================================")) {
+                    if (!block.trim().isEmpty()) {
+                        reservations[count] = block;
+                        count++;
                     }
-                }
-
-                // Try to get the reservation date
-                else if (line.startsWith("Reservation Date:")) {
-                    try {
-                        String[] parts = line.split(":");
-                        if (parts.length > 1) {
-                            resDate = dateFormat.parse(parts[1].trim());
-                        }
-                    } catch (ParseException pe) {
-                        System.out.println("Date format is not valid: " + line);
-                    }
-                }
-
-                // Try to get the balance
-                else if (line.startsWith("Balance:")) {
-                    try {
-                        String[] parts = line.split(":");
-                        if (parts.length > 1) {
-                            balance = Double.parseDouble(parts[1].trim());
-                        }
-                    } catch (NumberFormatException nfe) {
-                        balance = 0.0; // just use 0 if it fails
-                    }
-                }
-
-                // End of one reservation block
-                else if (line.startsWith("--------------------------")) {
-                    if (id != null && resDate != null) {
-                        // Add reservation to the list
-                        ManagerFunctions.Reservation r = new ManagerFunctions.Reservation(id, resDate, balance);
-                        reservationList.add(r);
-                    }
-
-                    // Reset everything for next record
-                    id = null;
-                    resDate = null;
-                    balance = 0.0;
+                    block = "";
+                } else {
+                    block += line + "\n";
                 }
             }
 
-            if (id != null && resDate != null) {
-                reservationList.add(new ManagerFunctions.Reservation(id, resDate, balance));
+            if (!block.trim().isEmpty()) {
+                reservations[count] = block;
+                count++;
             }
-
-            reader.close();
-
         } catch (IOException e) {
-            System.out.println("Something went wrong while reading the file.");
+            System.out.println("Error reading file.");
             return;
         }
 
-        for (int i = 0; i < reservationList.size() - 1; i++) {
-            for (int j = i + 1; j < reservationList.size(); j++) {
-                Date date1 = reservationList.get(i).getReservationDate();
-                Date date2 = reservationList.get(j).getReservationDate();
+        SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy");
 
-                if (date1.after(date2)) {
-                    // Swap them
-                    ManagerFunctions.Reservation temp = reservationList.get(i);
-                    reservationList.set(i, reservationList.get(j));
-                    reservationList.set(j, temp);
+        for (int i = 0; i < count - 1; i++) {
+            for (int j = 0; j < count - 1 - i; j++) {
+                try {
+                    Date d1 = DFR(reservations[j], sdf);
+                    Date d2 = DFR(reservations[j + 1], sdf);
+
+                    if (d1 != null && d2 != null) {
+                        if (d1.after(d2)) {
+                            String temp = reservations[j];
+                            reservations[j] = reservations[j + 1];
+                            reservations[j + 1] = temp;
+                        }
+                    }
+                } catch (ParseException e) {
+
                 }
             }
         }
 
-        // Show sorted reservations
-        System.out.println("\n=== Reservations Sorted by Date ===");
-        if (reservationList.size() == 0) {
-            System.out.println("No reservations found.");
-        } else {
-            for (ManagerFunctions.Reservation res : reservationList) {
-                System.out.println("Client ID: " + res.getClientId());
-                System.out.println("Date: " + dateFormat.format(res.getReservationDate()));
-                System.out.println("Balance: ₱" + String.format("%.2f", res.getBalance()));
-                System.out.println("-----------------------------");
-            }
+        System.out.println("=== Sorted Reservations by Check-in Date ===");
+        for (int i = 0; i < count; i++) {
+            System.out.println(reservations[i]);
+            System.out.println("========================================================");
         }
     }
 
+    // Get ang Check-in Date from reservation
+    private static Date DFR(String reservation, SimpleDateFormat sdf) throws ParseException {
+        String key = "Check-in Date: ";
+        String[] lines = reservation.split("\n");
+
+        for (int i = 0; i < lines.length; i++) {
+            if (lines[i].startsWith(key)) {
+                String dateString = lines[i].substring(key.length()).trim();
+                return sdf.parse(dateString);
+            }
+        }
+        return null;
+    }
+
+
+
 
     // Only displays reservations where balance is <= maxBalance
-    // Helps receptionist identify guests who owe minimal or no payment
+    // Helps receptionist identify guests who have minimal or no payment
     public static void filterReservationsWithBalance() {
-        final String RESERVE_FILE = "RESERVE.txt";
+            final String RESERVE_FILE = "RESERVE.txt";
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(RESERVE_FILE))) {
-            System.out.println("=== RESERVATIONS WITH BALANCE <= ₱" + maxBalance + " ===");
+            String[] blocks = new String[10];     
+            double[] balances = new double[10];
+            int count = 0;
 
-            String line;
-            StringBuilder reservationBlock = new StringBuilder();
-            boolean hasBalanceLine = false;
-            double currentBalance = 0;
+            try (BufferedReader reader = new BufferedReader(new FileReader(RESERVE_FILE))) {
+                System.out.println("=== RESERVATIONS SORTED BY REMAINING BALANCE ===");
 
+                StringBuilder block = new StringBuilder();
+                String line;
+                double balance = 0;
+                boolean hasBalance = false;
 
-            while ((line = reader.readLine()) != null) {
-                reservationBlock.append(line).append("\n");
+                while ((line = reader.readLine()) != null) {
+                    block.append(line).append("\n");
 
-                // Extract balance value for comparison
-                if (line.contains("Balance Due Upon Check-in")) {
-                    hasBalanceLine = true;
-                    // Extract balance value from line
-                    String[] parts = line.split(":");
-                    if (parts.length == 2) {
-                        try {
-                            String balanceStr = parts[1].replace("₱", "").replace(",", "").trim();
-                            currentBalance = Double.parseDouble(balanceStr);
-                        } catch (NumberFormatException e) {
-                            currentBalance = 0;
+                    // Look for balance
+                    if (line.contains("Balance Due Upon Check-in")) {
+                        String[] parts = line.split(":");
+                        if (parts.length == 2) {
+                            try {
+                                String balanceStr = parts[1].replace("₱", "").replace(",", "").trim();
+                                balance = Double.parseDouble(balanceStr);
+                                hasBalance = true;
+                            } catch (NumberFormatException e) {
+                                balance = 0;
+                                hasBalance = true;
+                            }
+                        }
+                    }
+
+                    
+                    if (line.contains("========================================================")) {
+                        if (hasBalance) {
+
+                            blocks[count] = block.toString();
+                            balances[count] = balance;
+                            count++;
+                        }
+
+                        // Reset for next block
+                        block.setLength(0);
+                        balance = 0;
+                        hasBalance = false;
+                    }
+                }
+
+                // Sort by balance descending
+                for (int i = 0; i < count - 1; i++) {
+                    for (int j = i + 1; j < count; j++) {
+                        if (balances[i] < balances[j]) {
+                            double tempBal = balances[i];
+                            balances[i] = balances[j];
+                            balances[j] = tempBal;
+
+                            String tempBlock = blocks[i];
+                            blocks[i] = blocks[j];
+                            blocks[j] = tempBlock;
                         }
                     }
                 }
 
-
-                if (line.contains("========================================================")) {
-                    if (hasBalanceLine && currentBalance <= maxBalance) {
-                        System.out.print(reservationBlock.toString());
+                // Display sorted reservations
+                if (count == 0) {
+                    System.out.println("No reservations with balances found.");
+                } else {
+                    for (int i = 0; i < count; i++) {
+                        System.out.print(blocks[i]);
                     }
-                    // Reset
-                    reservationBlock.setLength(0);
-                    hasBalanceLine = false;
-                    currentBalance = 0;
                 }
+
+            } catch (IOException e) {
+                System.out.println("Error reading file.");
+                e.printStackTrace();
             }
-
-        } catch (IOException e) {
-            System.out.println("Error reading file.");
-            e.printStackTrace();
         }
-    }
-
 
     // Searches for reservation by name or ID and adds "Checked-In" status
     // Used during guest arrival to officially log their check-in
