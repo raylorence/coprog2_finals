@@ -2,7 +2,7 @@ import java.util.Scanner;
 
 public class client_menu {
 
-    private static final Scanner sc = finals_c1a_cabauatan_candelaria_vivas.sc;
+    private static final Scanner clientMenu_scanner = new Scanner(System.in);
 
     public static String logged_clientID, logged_PIN, logged_clientName;
 
@@ -19,12 +19,14 @@ public class client_menu {
                 System.out.println("1. Login");
                 System.out.println("2. Register");
                 System.out.println("3. Make Reservation");
-                System.out.println("4. Exit to Main Menu");
+                System.out.println("4. View Reservations");
+                System.out.println("5. Request Cancellation of Reservation");
+                System.out.println("6. Exit to Main Menu");
                 System.out.print("Select option: ");
-                option = sc.nextByte();
-                sc.nextLine(); // nextLine consume new line
+                option = clientMenu_scanner.nextByte();
+                clientMenu_scanner.nextLine(); // nextLine consume new line
 
-                if (option > 4 || option < 1) {
+                if (option > 6 || option < 1) {
                     System.out.println("Please enter a valid option!");
                     continue; // Try again
                 }
@@ -35,7 +37,7 @@ public class client_menu {
                 break; // ends loop when correct option is selected
             } catch (Exception e) {
                 System.out.println("Please enter a valid option!");
-                sc.nextLine();
+                clientMenu_scanner.nextLine();
                 continue;
             }
         }
@@ -66,7 +68,7 @@ public class client_menu {
             }
             default: {
                 System.out.println("Please enter a valid option!");
-                clientMenu(false);
+                clientMenu(isClientLogin);
                 break;
             }
         }
@@ -77,7 +79,7 @@ public class client_menu {
     public static void alreadyLoggedIn() {
         System.out.println("You are already logged in!");
         System.out.print("Do you want to log out? (Y/N): ");
-        char log_outChoice = sc.next().toLowerCase().charAt(0);
+        char log_outChoice = clientMenu_scanner.next().toLowerCase().charAt(0);
 
         switch (log_outChoice) {
             case 'y': {
@@ -98,7 +100,7 @@ public class client_menu {
     // double checks if user wants to log out
     public static void double_checkLogout() {
         System.out.println("Are you sure you want to log out? (Y/N): ");
-        char log_outChoice2 = sc.next().toLowerCase().charAt(0);
+        char log_outChoice2 = clientMenu_scanner.next().toLowerCase().charAt(0);
         switch (log_outChoice2) {
             case 'y': {
                 System.out.println("Logging out...");
@@ -120,7 +122,7 @@ public class client_menu {
 
         while (true) {
             System.out.print("\nLogin with new account? (Y/N): ");
-            log_inChoice = sc.next().toLowerCase().charAt(0);
+            log_inChoice = clientMenu_scanner.next().toLowerCase().charAt(0);
 
             if (log_inChoice == 'y' || log_inChoice == 'n') {
                 break;

@@ -19,7 +19,7 @@ public class reserve_creation {
     private static final StringBuilder paymentDetails = new StringBuilder();
 
     public static void main(String[] args) {
-        reserveCreation(false);
+        reserveCreation(true);
     }
 
     // double checks current logged in user
@@ -44,18 +44,24 @@ public class reserve_creation {
         System.out.println();
 
         if (hotel_staff) {
-            System.out.print("Staff logged in. Please enter the Client's ID: ");
-            String temp_clientId = reserve_scanner.nextLine().trim();
-            clientName = client_login.getClientName(temp_clientId);
-            if (!clientName.isEmpty()) {
-                clientId = temp_clientId;
-            } else {
-                System.out.println("Client ID does not exist.");
-                System.out.println("Enter any key to return to staff menu");
-                reserve_scanner.nextLine();
+                System.out.print("Staff logged in. Please enter the Client's ID: ");
+                String temp_clientId = reserve_scanner.nextLine().trim();
+                clientName = client_login.getClientName(temp_clientId);
 
-                return; // return to staff menu
-            }
+                if (!clientName.equals("Guest")) {
+                    clientId = temp_clientId;
+                }
+                else {
+
+                    System.out.println("Client ID does not exist.");
+
+                    System.out.println("Enter any key to return to staff menu.");
+
+                    reserve_scanner.nextLine();
+
+                    return; // return to staff menu
+                }
+
         }
         else {
             reEnterClientID();

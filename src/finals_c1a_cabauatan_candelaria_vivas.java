@@ -7,7 +7,7 @@ public class finals_c1a_cabauatan_candelaria_vivas {
     public static final String CHECKED_IN_FILE = "CHECKED_IN.txt";
     public static final String CANCELLED_FILE = "CANCELLED.txt";
 
-    public static Scanner sc = new Scanner(System.in);
+    public static Scanner mainMenu_scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
         homeMenu();
@@ -25,7 +25,7 @@ public class finals_c1a_cabauatan_candelaria_vivas {
                 System.out.println("2. Receptionist");
                 System.out.println("3. Manager");
                 System.out.print("Select user type: ");
-                userType = sc.nextByte();
+                userType = mainMenu_scanner.nextByte();
 
                 if (userType > 3 || userType < 1) {
                     System.out.println("Please enter a valid option!");
@@ -33,7 +33,7 @@ public class finals_c1a_cabauatan_candelaria_vivas {
             }
             catch (InputMismatchException e) {
                 System.out.println("Please enter a valid option!");
-                sc.nextLine();
+                mainMenu_scanner.nextLine();
             }
 
         } while(userType > 3 || userType < 1);
@@ -45,7 +45,7 @@ public class finals_c1a_cabauatan_candelaria_vivas {
             }
 
             case 2: { // Receptionist Menu
-
+                receptionist_menu.receptionistMenu();
             }
 
             case 3: { // Manager Menu
@@ -54,7 +54,7 @@ public class finals_c1a_cabauatan_candelaria_vivas {
 
         }
 
-        sc.close();
+        mainMenu_scanner.close();
     }
 
     public static void initializeFiles() {

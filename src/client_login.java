@@ -113,9 +113,6 @@ public class client_login {
                         }
                     }
                 }
-                else {
-                    return "";
-                }
             }
         } catch (FileNotFoundException e) {
             System.out.println("Error: Client database not found.");

@@ -26,10 +26,10 @@ public class receptionist_menu {
                 System.out.println("6. Check-In Guest");
                 System.out.println("7. Register a Client");
                 System.out.println("8. Create a Reservation for a Client");
-                System.out.println("9. Return to Main Menu");
+                System.out.println("9. Exit to Main Menu");
                 System.out.print("Select option: ");
-                option = receptionist_scanner.nextByte();
-                receptionist_scanner.nextLine();
+                option = receptionist_scanner.nextByte(); receptionist_scanner.nextLine();
+
                 System.out.println();
 
                 if (option > 9 || option < 1) {
@@ -46,7 +46,8 @@ public class receptionist_menu {
 
         switch (option) {
             case 1: {
-                viewClientInformation();
+
+                hotel_staff_functions.viewClientInfoMenu();
 
                 System.out.println("Enter any key to continue to menu");
                 receptionist_scanner.nextLine();
@@ -55,7 +56,8 @@ public class receptionist_menu {
                 break;
             }
             case 2: {
-                viewReservationRecords();
+
+                hotel_staff_functions.viewReservationMenu();
 
                 System.out.println("Enter any key to continue to menu");
                 receptionist_scanner.nextLine();
@@ -64,7 +66,8 @@ public class receptionist_menu {
                 break;
             }
             case 3: {
-                viewCheckedInReservations();
+
+                hotel_staff_functions.viewCheckedInMenu();
 
                 System.out.println("Enter any key to continue to menu");
                 receptionist_scanner.nextLine();
@@ -91,7 +94,7 @@ public class receptionist_menu {
                 break;
             }
             case 6: {
-                checkInGuest();
+                hotel_staff_functions.checkInGuest();
 
                 System.out.println("Enter any key to continue to menu");
                 receptionist_scanner.nextLine();
@@ -123,7 +126,7 @@ public class receptionist_menu {
      Reads client file and displays each client's data
      Used for receptionist to view stored client personal details
      */
-    private static void viewClientInformation() {
+    public static void viewClientInformation() {
         try (BufferedReader reader = new BufferedReader(new FileReader(CLIENT_FILE))) {
             System.out.println("=== CLIENT INFORMATION ===");
             String line;
@@ -151,7 +154,6 @@ public class receptionist_menu {
      This allows the receptionist to view the current list of reservations
     */
     public static void viewReservationRecords(){
-        final String RESERVE_FILE = "RESERVE.txt";
 
         try (BufferedReader reader = new BufferedReader(new FileReader(RESERVE_FILE))) {
             System.out.println("== RESERVATION RECORDS ===");
@@ -176,17 +178,14 @@ public class receptionist_menu {
     // Parses and sorts reservation records based on reservation date
     // Allows receptionist to view reservations in chronological order
     public static void sortReservationsByDate() {
-        String filename = "RESERVE.txt";
 
         String[] reservations = new String[100];
         int count = 0;
 
-        try (BufferedReader br = new BufferedReader(new FileReader(filename))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(RESERVE_FILE))) {
             String line;
             String block = "";
 
-            
-            
             while ((line = br.readLine()) != null) {
                 if (line.contains("========================================================")) {
                     if (!block.trim().isEmpty()) {
@@ -278,9 +277,7 @@ public class receptionist_menu {
 
 
     // Helps receptionist identify guests who have minimal or no payment
-
     public static void filterReservationsWithBalance() {
-        final String RESERVE_FILE = "RESERVE.txt";
 
         String[] reservations = new String[100];
         double[] balances = new double[100];
@@ -311,6 +308,27 @@ public class receptionist_menu {
                     }
                 }
 
+                SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy");
+
+                for (int i = 0; i < count - 1; i++) {
+                    for (int j = 0; j < count - 1 - i; j++) {
+                        try {
+                            Date d1 = DFR(reservations[j], sdf);
+                            Date d2 = DFR(reservations[j + 1], sdf);
+
+                            if (d1 != null && d2 != null) {
+                                if (d1.after(d2)) {
+                                    String temp = reservations[j];
+                                    reservations[j] = reservations[j + 1];
+                                    reservations[j + 1] = temp;
+                                }
+                            }
+                        } catch (ParseException e) {
+
+                        }
+                    }
+                }
+
                 if (line.trim().startsWith("===") && block.toString().split("\n").length > 5) {
                     if (hasBalance) {
                         reservations[count] = block.toString();
@@ -326,8 +344,8 @@ public class receptionist_menu {
             if (count == 0) {
                 System.out.println("No reservations with balances found.");
             } else {
-                // place the ung recently reservation to oldest
-                for (int i = count - 1; i >= 0; i--) {
+                // place the ung recently reservation to oldest int i = count - 1; i >= 0; i--
+                for (int i = 0; i < count; i++) {
                     System.out.print(reservations[i]);
                 }
             }
