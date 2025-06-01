@@ -5,8 +5,8 @@ import java.io.*;
 
 public class reserve_creation {
 
-    private static final String clientId = client_menu.logged_clientID;
-    private static final String clientName = client_menu.logged_clientName;
+    private static String clientId = client_menu.logged_clientID;
+    private static String clientName = client_menu.logged_clientName;
 
     private static String transID, reserveDate, checkOutDate;
     private static int facilityNo, totalGuests;
@@ -14,18 +14,18 @@ public class reserve_creation {
 
     private static final String RESERVE_FILE = "RESERVE.txt";
     private static final int TRANS_ID_LENGTH = 6;
-    private static final Scanner sc = finals_c1a_cabauatan_candelaria_vivas.sc;
+    private static final Scanner reserve_scanner = new Scanner(System.in);
     private static final StringBuilder facilityDetails = new StringBuilder();
     private static final StringBuilder paymentDetails = new StringBuilder();
 
     public static void main(String[] args) {
-        reserveCreation();
+        reserveCreation(false);
     }
 
     // double checks current logged in user
     private static void reEnterClientID() {
         System.out.print("Re-enter Client ID: ");
-        String temp_clientId = sc.nextLine().trim();
+        String temp_clientId = reserve_scanner.nextLine().trim();
 
         if (!temp_clientId.equals(client_menu.logged_clientID)) {
             System.out.println("\nClient ID does not match with logged-in account.");
@@ -34,7 +34,7 @@ public class reserve_creation {
 
     }
 
-    public static void reserveCreation() {
+    public static void reserveCreation(boolean hotel_staff) {
 
         finals_c1a_cabauatan_candelaria_vivas.initializeFiles();
 
@@ -43,8 +43,23 @@ public class reserve_creation {
         System.out.println("========================================================");
         System.out.println();
 
-        reEnterClientID();
+        if (hotel_staff) {
+            System.out.print("Staff logged in. Please enter the Client's ID: ");
+            String temp_clientId = reserve_scanner.nextLine().trim();
+            clientName = client_login.getClientName(temp_clientId);
+            if (!clientName.isEmpty()) {
+                clientId = temp_clientId;
+            } else {
+                System.out.println("Client ID does not exist.");
+                System.out.println("Enter any key to return to staff menu");
+                reserve_scanner.nextLine();
 
+                return; // return to staff menu
+            }
+        }
+        else {
+            reEnterClientID();
+        }
         try {
 
             SimpleDateFormat format = new SimpleDateFormat("MM/dd/yyyy");
@@ -55,7 +70,7 @@ public class reserve_creation {
 
             while (!isValid1) {
                 System.out.print("Enter reservation date (MM/dd/yyyy): ");
-                reserveDate = sc.nextLine();
+                reserveDate = reserve_scanner.nextLine();
 
                 try {
                     Date inputDate = format.parse(reserveDate); // parse input date string to Date object
@@ -75,7 +90,7 @@ public class reserve_creation {
             boolean isValid2 = false;
             while (!isValid2) {
                 System.out.print("Enter check-out date (MM/dd/yyyy): ");
-                checkOutDate = sc.nextLine();
+                checkOutDate = reserve_scanner.nextLine();
 
                 try {
                     Date outDate = format.parse(checkOutDate);
@@ -110,12 +125,12 @@ public class reserve_creation {
                     facilityOptions();  // displays facility options
 
                     System.out.print("Enter the number of facilities to reserve: ");
-                    facilityNo = sc.nextInt(); sc.nextLine();
+                    facilityNo = reserve_scanner.nextInt(); reserve_scanner.nextLine();
 
                         char choice;
                         while (true) {
                             System.out.print("Are you sure you want to reserve " + facilityNo + " " + (facilityNo == 1 ? "facility?" : "facilities?") + " (Y/N): ");
-                            choice = sc.next().toLowerCase().charAt(0);
+                            choice = reserve_scanner.next().toLowerCase().charAt(0);
 
                             if (choice != 'y' && choice != 'n') {
                                 System.out.println("Invalid option. Please enter a valid choice.");
@@ -136,7 +151,7 @@ public class reserve_creation {
                 }
                 catch (Exception e) {
                     System.out.println("Invalid option. Please enter a valid number.");
-                    sc.nextLine();
+                    reserve_scanner.nextLine();
                     continue; // try again
                 }
             }
@@ -149,9 +164,9 @@ public class reserve_creation {
                 additional = 0;
                 while (true) {
                     System.out.print("Enter facility " + (i + 1) + " to reserve [A, B, C, D]: ");
-                    facility = sc.next().charAt(0);
+                    facility = reserve_scanner.next().charAt(0);
                     facility = Character.toUpperCase(facility);
-                    sc.nextLine();
+                    reserve_scanner.nextLine();
 
                     if (facility == 'A' || facility == 'B' || facility == 'C' || facility == 'D') {
                         switch (facility) {
@@ -181,14 +196,14 @@ public class reserve_creation {
 
                             try {
                                 System.out.print("Enter number of guests: ");
-                                guestNo = sc.nextInt();
-                                sc.nextLine();
+                                guestNo = reserve_scanner.nextInt();
+                                reserve_scanner.nextLine();
                                 System.out.println();
 
                                 char choice;
                                 while (true) {
                                     System.out.print("Are you sure you want to have " + guestNo + " " + (guestNo == 1 ? "guest?" : "guests?") + " (Y/N): ");
-                                    choice = sc.next().toLowerCase().charAt(0);
+                                    choice = reserve_scanner.next().toLowerCase().charAt(0);
 
                                     if (choice != 'y' && choice != 'n') {
                                         System.out.println("Invalid option. Please enter a valid choice.");
@@ -209,7 +224,7 @@ public class reserve_creation {
                             }
                             catch (Exception e) {
                                 System.out.println("Please enter a valid number.");
-                                sc.nextLine();
+                                reserve_scanner.nextLine();
                                 continue;
                             }
                         }
@@ -240,7 +255,7 @@ public class reserve_creation {
                 System.out.println("Pay the 30% reservation fee or pay full amount?: ");
                 System.out.println("A. Pay 30% reservation fee");
                 System.out.println("B. Pay full amount reservation fee");
-                paymentChoice = sc.next().charAt(0);
+                paymentChoice = reserve_scanner.next().charAt(0);
                 paymentChoice = Character.toUpperCase(paymentChoice);
 
                 if (paymentChoice == 'A' || paymentChoice == 'B') {
@@ -348,7 +363,7 @@ public class reserve_creation {
         System.out.println("C. Add Dinner: ₱350 (per person)");
         System.out.println("D. All");
 
-        char foodOption = sc.next().charAt(0);
+        char foodOption = reserve_scanner.next().charAt(0);
         foodOption = Character.toUpperCase(foodOption);
 
         int lunchRate = 250;

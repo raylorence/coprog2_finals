@@ -8,10 +8,11 @@ public class receptionist_menu {
     // Reference to external client file and scanner from another class
     private static final String CLIENT_FILE = finals_c1a_cabauatan_candelaria_vivas.CLIENT_FILE;
     private static final String RESERVE_FILE = "RESERVE.txt";
-    private static final Scanner sc = finals_c1a_cabauatan_candelaria_vivas.sc;
+    private static final String CHECKED_IN_FILE = "CHECKED_IN.txt";
+    private static final Scanner receptionist_scanner = new Scanner(System.in);
 
     // Main menu for receptionist
-    public static void receptionistMenu(boolean b) {
+    public static void receptionistMenu() {
         System.out.println("\n=== Receptionist Menu ===");
 
         byte option = 0;
@@ -19,40 +20,102 @@ public class receptionist_menu {
             try {
                 System.out.println("1. View Client Information");
                 System.out.println("2. View Reservation Records");
-                System.out.println("3. Sort Reservations by Date");
-                System.out.println("4. Filter Reservations with Remaining Balance");
-                System.out.println("5. Check-In Guest");
+                System.out.println("3. View Checked-In Reservations");
+                System.out.println("4. Sort Reservations by Date");
+                System.out.println("5. Filter Reservations with Remaining Balance");
+                System.out.println("6. Check-In Guest");
+                System.out.println("7. Register a Client");
+                System.out.println("8. Create a Reservation for a Client");
+                System.out.println("9. Return to Main Menu");
                 System.out.print("Select option: ");
-                option = sc.nextByte();
+                option = receptionist_scanner.nextByte(); receptionist_scanner.nextLine(); // clear buffer
                 System.out.println();
 
-                if (option > 5 || option < 1) {
+                if (option > 9 || option < 1) {
                     System.out.println("Please enter a valid option!");
+                    continue;
                 }
             } catch (Exception e) {
                 System.out.println("Please enter a valid option!");
+                receptionist_scanner.nextLine(); // clear buffer
             }
-        } while (option > 5 || option < 1);
+        } while (option > 8 || option < 1);
+
+
 
 
         switch (option) {
-            case 1:
+            case 1: {
                 viewClientInformation();
+
+                System.out.println("Enter any key to continue to menu");
+                receptionist_scanner.nextLine();
+
+                receptionistMenu();
                 break;
-            case 2:
+            }
+            case 2: {
                 viewReservationRecords();
-                break;
-            case 3:
-                    sortReservationsByDate();
 
+                System.out.println("Enter any key to continue to menu");
+                receptionist_scanner.nextLine();
+
+                receptionistMenu();
                 break;
-            case 4:
+            }
+            case 3: {
+                viewCheckedInReservations();
+
+                System.out.println("Enter any key to continue to menu");
+                receptionist_scanner.nextLine();
+
+                receptionistMenu();
+                break;
+            }
+            case 4: {
+                sortReservationsByDate();
+
+                System.out.println("Enter any key to continue to menu");
+                receptionist_scanner.nextLine();
+
+                receptionistMenu();
+                break;
+            }
+            case 5: {
                 filterReservationsWithBalance();
-                break;
-            case 5:
-                checkInGuest();
-                break;
 
+                System.out.println("Enter any key to continue to menu");
+                receptionist_scanner.nextLine();
+
+                receptionistMenu();
+                break;
+            }
+            case 6: {
+                checkInGuest();
+
+                System.out.println("Enter any key to continue to menu");
+                receptionist_scanner.nextLine();
+
+                receptionistMenu();
+                break;
+            }
+            case 7: {
+                client_register.clientRegistration();
+                receptionistMenu();
+                break;
+            }
+            case 8: {
+                reserve_creation.reserveCreation(true);
+                receptionistMenu();
+                break;
+            }
+            case 9: {
+
+                return; // return to main menu
+            }
+            default: {
+                System.out.println("Invalid option!");
+            }
         }
     }
 
@@ -184,6 +247,28 @@ public class receptionist_menu {
         return null;
     }
 
+    /* VIEW CHECKED-IN RESERVATIONS
+     Reads and prints all checked-in reservation records from CHECKED_IN.txt
+     This allows the receptionist to view the current list of checked-in guests
+    */
+    public static void viewCheckedInReservations() {
+        try (BufferedReader reader = new BufferedReader(new FileReader(CHECKED_IN_FILE))) {
+            System.out.println("=== CHECKED-IN RESERVATIONS ===");
+
+            Scanner sc = new Scanner(reader);
+
+            while (sc.hasNextLine()) {
+                String data = sc.nextLine();
+                System.out.println(data);
+            }
+
+            sc.close();
+        } catch (IOException e) {
+            System.out.println("File not found or empty!");
+            e.printStackTrace();
+        }
+    }
+
 
 
 
@@ -268,54 +353,76 @@ public class receptionist_menu {
             }
         }
 
-    // Searches for reservation by name or ID and adds "Checked-In" status
-    // Used during guest arrival to officially log their check-in
+    // Searches for reservation by Transaction ID and Client ID and adds "Checked-In" status
+    // Used during guest arrival to officially log their check-in and copy to CHECKED_IN.txt
     public static void checkInGuest() {
-        final String RESERVE_FILE = "RESERVE.txt";
-        sc.nextLine(); // clear buffer
-        System.out.print("Enter Client ID or Name to check in: ");
-        String input = sc.nextLine().trim().toLowerCase(); // user input (converted to lowercase)
+        receptionist_scanner.nextLine(); // clear buffer
+
+        System.out.print("Enter Transaction ID: ");
+        String transactionId = receptionist_scanner.nextLine().trim();
+
+        System.out.print("Enter Client ID: ");
+        String clientId = receptionist_scanner.nextLine().trim();
 
         try {
             File file = new File(RESERVE_FILE);
             Scanner fileScanner = new Scanner(file);
             StringBuilder newContent = new StringBuilder();
 
-            boolean found = false;
-            boolean alreadyCheckedIn = false;
+            boolean foundTransaction = false;
+            boolean foundClient = false;
+            boolean found_reservation = false;
             StringBuilder currentBlock = new StringBuilder();
 
             while (fileScanner.hasNextLine()) {
                 String line = fileScanner.nextLine();
                 currentBlock.append(line).append("\n");
 
-                // Check if this block contains the name or ID
-                if (line.toLowerCase().contains(input)) {
-                    found = true;
+                // Check if this block contains the Transaction ID
+                if (line.contains("Transaction ID: " + transactionId)) {
+                    foundTransaction = true;
+                }
+
+                // Check if this block contains the Client ID
+                if (line.contains("Client ID: " + clientId)) {
+                    foundClient = true;
                 }
 
                 // If we reach the end of a reservation block
                 if (line.contains("========================================================")) {
                     String blockText = currentBlock.toString();
 
-                    if (found) {
+                    // Only proceed if both Transaction ID and Client ID match
+                    if (foundTransaction && foundClient) {
                         if (blockText.contains("Guest Checked-In")) {
                             System.out.println("This guest has already been checked in.");
-                            alreadyCheckedIn = true;
+
                         } else {
                             // Add check-in status before the separator line
                             blockText = blockText.replace(
                                     "========================================================",
                                     "Status: Guest Checked-In\n========================================================"
                             );
+                            found_reservation = true;
                             System.out.println("Guest successfully checked in.");
+
+                            // Copy the reservation to CHECKED_IN.txt
+                            try {
+                                FileWriter checkedInWriter = new FileWriter(CHECKED_IN_FILE, true);
+                                checkedInWriter.write(blockText);
+                                checkedInWriter.close();
+                                System.out.println("Reservation copied to CHECKED_IN.txt");
+                            } catch (IOException e) {
+                                System.out.println("Error writing to CHECKED_IN.txt");
+                                e.printStackTrace();
+                            }
                         }
                     }
 
                     newContent.append(blockText);
                     currentBlock.setLength(0); // Clear the current block
-                    found = false;
-                    alreadyCheckedIn = false;
+                    foundTransaction = false;
+                    foundClient = false;
                 }
             }
 
@@ -325,20 +432,25 @@ public class receptionist_menu {
             writer.close();
             fileScanner.close();
 
+            if (!found_reservation) {
+                System.out.println("No reservation found with the provided Transaction ID and Client ID.");
+            }
+
         } catch (IOException e) {
             System.out.println("Something went wrong!");
             e.printStackTrace();
         }
     }
 
-
     // Main method to keep displaying the receptionist menu until user exits
     public static void main(String[] args) {
-        while (true) {
-            receptionistMenu(true);
+        receptionistMenu();
+        /*while (true) {
+            receptionistMenu();
             System.out.print("\nReturn to receptionist menu? (Y/N): ");
-            String again = sc.next().trim().toUpperCase();
+            String again = receptionist_scanner.next().trim().toUpperCase();
             if (!again.equals("Y")) break;
         }
+         */
     }
 }

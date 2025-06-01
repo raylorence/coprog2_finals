@@ -52,7 +52,7 @@ public class client_menu {
             }
             case 3: { // create reservation
                 if (isClientLogin) {
-                    reserve_creation.reserveCreation();
+                    reserve_creation.reserveCreation(false);
                 }
                 else { // client is not logged in
                     System.out.println("You are not logged in!");

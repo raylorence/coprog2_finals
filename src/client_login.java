@@ -56,7 +56,9 @@ public class client_login {
         String pin = client_login_scanner.nextLine().trim();
 
         if (authenticate(clientId, pin)) {
-            System.out.println("\nLogin successful! Welcome, " + getClientName(clientId));
+            String client_name = getClientName(clientId);
+            System.out.println("\nLogin successful! Welcome, " + client_name);
+            client_menu.logged_clientName = client_name; // Store client name in global variable for access elsewhere
             return true; // proceed to client menu
         } else {
             System.out.println("\nInvalid Client ID or PIN. Please try again.");
@@ -106,10 +108,13 @@ public class client_login {
                         String nameLine = fileScanner.nextLine();
                         if (nameLine.startsWith("Name: ")) {
                             String client_name = nameLine.substring(6).trim();
-                            client_menu.logged_clientName = client_name; // Store client name in global variable for access elsewhere
+
                             return client_name;
                         }
                     }
+                }
+                else {
+                    return "";
                 }
             }
         } catch (FileNotFoundException e) {
