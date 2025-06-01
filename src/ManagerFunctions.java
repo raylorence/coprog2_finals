@@ -41,9 +41,9 @@ public class ManagerFunctions {
                 System.out.println("\nManager Options:");
                 System.out.println("1. Cancel Reservation");
                 System.out.println("2. View Client Info");
-                System.out.println("3. View All Reservations (Date and Balance)"); 
+                System.out.println("3. View All Reservations (Date and Balance)");
                 System.out.println("4. Make a Reservation");
-                System.out.println("5. Exit"); 
+                System.out.println("5. Exit");
                 System.out.print("Enter your choice: ");
                 try {
                     int choice = scanner.nextInt();
@@ -60,13 +60,13 @@ public class ManagerFunctions {
                             String clientIdToView = scanner.nextLine();
                             viewClientInfo(clientIdToView);
                             break;
-                        case 3: // 
-                            viewAllReservationsWithDateAndBalance(); 
+                        case 3:
+                            viewAllReservationsWithDateAndBalance();
                             break;
-                        case 4: // 
+                        case 4:
                             makeReservation(scanner, clientId);
                             break;
-                        case 5: // 
+                        case 5:
                             running = false;
                             System.out.println("Exiting manager options.");
                             break;
@@ -326,7 +326,7 @@ public class ManagerFunctions {
         File reserveFile = new File(RESERVE_FILE);
         File tempFile = new File("temp_reserve.txt");
         File cancelledFile = new File(CANCELLED_FILE);
-        
+
         boolean reservationFound = false;
         StringBuilder cancelledReservationDetails = new StringBuilder();
 
@@ -399,7 +399,7 @@ public class ManagerFunctions {
                     while ((line = reader.readLine()) != null && !line.startsWith("--------------------------")) {
                         System.out.println(line);
                     }
-                    System.out.println(line); 
+                    System.out.println(line);
                     break;
                 }
             }
@@ -493,22 +493,90 @@ public class ManagerFunctions {
         PrintWriter reservePrintWriter = new PrintWriter(reserveWriter);
 
         System.out.println("\n--- Make a Reservation ---");
-        System.out.println("Client ID: " + clientId); 
+        System.out.println("Client ID: " + clientId);
 
-        // Get reservation details from the user
+        // Get reservation date
         System.out.print("Enter reservation date (yyyy-MM-dd): ");
         String reservationDateStr = scanner.nextLine();
         Date reservationDate = null;
         try {
             reservationDate = new SimpleDateFormat("yyyy-MM-dd").parse(reservationDateStr);
         } catch (ParseException e) {
-            System.out.println("Invalid date format. Please use YYYY-MM-DD.");
-            return; 
+            System.out.println("Invalid date format. Please use yyyy-MM-dd.");
+            return;
+        }
+
+        // Get facility type
+        String facilityType = "";
+        int maxCapacity = 0;
+        boolean validFacility = false;
+        while (!validFacility) {
+            System.out.println("Select facility type:");
+            System.out.println("1. Single Room (Max 2 people)");
+            System.out.println("2. Double Room (Max 3 people)");
+            System.out.println("3. King Room (Max 4 people)");
+            System.out.println("4. Suite (Max 6 people)");
+            System.out.print("Enter your choice (1-4): ");
+            int facilityChoice = -1;
+            try {
+                facilityChoice = scanner.nextInt();
+                scanner.nextLine(); // Consume newline
+            } catch (InputMismatchException e) {
+                System.out.println("Invalid input. Please enter a number between 1 and 4.");
+                scanner.nextLine(); // Consume the invalid input
+                continue;
+            }
+
+            switch (facilityChoice) {
+                case 1:
+                    facilityType = "Single Room";
+                    maxCapacity = 2;
+                    validFacility = true;
+                    break;
+                case 2:
+                    facilityType = "Double Room";
+                    maxCapacity = 3;
+                    validFacility = true;
+                    break;
+                case 3:
+                    facilityType = "King Room";
+                    maxCapacity = 4;
+                    validFacility = true;
+                    break;
+                case 4:
+                    facilityType = "Suite";
+                    maxCapacity = 6;
+                    validFacility = true;
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please select a number between 1 and 4.");
+            }
+        }
+
+        // Get number of people with validation
+        int numberOfPeople = 0;
+        boolean validInput = false;
+        while (!validInput) {
+            System.out.print("Enter number of people: ");
+            try {
+                numberOfPeople = scanner.nextInt();
+                scanner.nextLine(); // Consume newline
+                if (numberOfPeople > 0 && numberOfPeople <= maxCapacity) {
+                    validInput = true;
+                } else if (numberOfPeople <= 0) {
+                    System.out.println("Number of people must be greater than zero.");
+                } else {
+                    System.out.println("Number of people exceeds the maximum capacity for " + facilityType + " (Max " + maxCapacity + " people).");
+                }
+            } catch (InputMismatchException e) {
+                System.out.println("Invalid input. Please enter a valid number.");
+                scanner.nextLine(); // Consume the invalid input
+            }
         }
 
         System.out.print("Enter balance: ");
         double balance = scanner.nextDouble();
-        scanner.nextLine(); 
+        scanner.nextLine();
 
         System.out.print("Enter room number: ");
         String roomNumber = scanner.nextLine();
@@ -517,14 +585,14 @@ public class ManagerFunctions {
         reservePrintWriter.println("--------------------------");
         reservePrintWriter.println("Client ID: " + clientId);
         reservePrintWriter.println("Reservation Date: " + new SimpleDateFormat("yyyy-MM-dd").format(reservationDate));
+        reservePrintWriter.println("Facility Type: " + facilityType);
+        reservePrintWriter.println("Number of People: " + numberOfPeople);
         reservePrintWriter.println("Balance: " + balance);
         reservePrintWriter.println("Room Number: " + roomNumber);
         reservePrintWriter.println("--------------------------");
         reservePrintWriter.close();
 
-        System.out.println("Reservation successfull");
-
-        //updateReservationFile(clientId, reservationDate, balance, roomNumber); //update
+        System.out.println("Reservation successful!");
     }
 
     //update the reservation file
