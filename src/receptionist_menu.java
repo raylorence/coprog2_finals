@@ -28,7 +28,8 @@ public class receptionist_menu {
                 System.out.println("8. Create a Reservation for a Client");
                 System.out.println("9. Return to Main Menu");
                 System.out.print("Select option: ");
-                option = receptionist_scanner.nextByte(); receptionist_scanner.nextLine(); // clear buffer
+                option = receptionist_scanner.nextByte();
+                receptionist_scanner.nextLine();
                 System.out.println();
 
                 if (option > 9 || option < 1) {
@@ -39,8 +40,7 @@ public class receptionist_menu {
                 System.out.println("Please enter a valid option!");
                 receptionist_scanner.nextLine(); // clear buffer
             }
-        } while (option > 8 || option < 1);
-
+        } while (option > 9 || option < 1);
 
 
 
@@ -131,7 +131,7 @@ public class receptionist_menu {
             while ((line = reader.readLine()) != null) {
                 if (line.startsWith("--------------------------")) {
                     if (!newClient) {
-                        System.out.println("------------------------------"); 
+                        System.out.println("------------------------------");
                     }
                     newClient = true;
                 } else {
@@ -164,6 +164,7 @@ public class receptionist_menu {
             }
 
 
+            
             sc.close();
         } catch (IOException e) {
             System.out.println("File not found!");
@@ -184,6 +185,8 @@ public class receptionist_menu {
             String line;
             String block = "";
 
+            
+            
             while ((line = br.readLine()) != null) {
                 if (line.contains("========================================================")) {
                     if (!block.trim().isEmpty()) {
@@ -226,6 +229,7 @@ public class receptionist_menu {
             }
         }
 
+        
         System.out.println("=== Sorted Reservations by Check-in Date ===");
         for (int i = 0; i < count; i++) {
             System.out.println(reservations[i]);
@@ -247,9 +251,10 @@ public class receptionist_menu {
         return null;
     }
 
+    
     /* VIEW CHECKED-IN RESERVATIONS
-     Reads and prints all checked-in reservation records from CHECKED_IN.txt
-     This allows the receptionist to view the current list of checked-in guests
+     Prints all checked-in reservation records from CHECKED_IN.txt
+     This allows the receptionist to view the current list of checked-in guests (after dumaan sa option 6)
     */
     public static void viewCheckedInReservations() {
         try (BufferedReader reader = new BufferedReader(new FileReader(CHECKED_IN_FILE))) {
@@ -272,86 +277,67 @@ public class receptionist_menu {
 
 
 
-    // Only displays reservations where balance is <= maxBalance
     // Helps receptionist identify guests who have minimal or no payment
+
     public static void filterReservationsWithBalance() {
-            final String RESERVE_FILE = "RESERVE.txt";
+        final String RESERVE_FILE = "RESERVE.txt";
 
-            String[] blocks = new String[10];
-            double[] balances = new double[10];
-            int count = 0;
+        String[] reservations = new String[100];
+        double[] balances = new double[100];
+        int count = 0;
 
-            try (BufferedReader reader = new BufferedReader(new FileReader(RESERVE_FILE))) {
-                System.out.println("=== RESERVATIONS SORTED BY REMAINING BALANCE ===");
+        try (BufferedReader reader = new BufferedReader(new FileReader(RESERVE_FILE))) {
+            System.out.println("=== RESERVATIONS WITH BALANCE ===");
 
-                StringBuilder block = new StringBuilder();
-                String line;
-                double balance = 0;
-                boolean hasBalance = false;
+            StringBuilder block = new StringBuilder();
+            String line;
+            double balance = 0;
+            boolean hasBalance = false;
 
-                while ((line = reader.readLine()) != null) {
-                    block.append(line).append("\n");
+            while ((line = reader.readLine()) != null) {
+                block.append(line).append("\n");
 
-                    // Look for balance
-                    if (line.contains("Balance Due Upon Check-in")) {
-                        String[] parts = line.split(":");
-                        if (parts.length == 2) {
-                            try {
-                                String balanceStr = parts[1].replace("₱", "").replace(",", "").trim();
-                                balance = Double.parseDouble(balanceStr);
-                                hasBalance = true;
-                            } catch (NumberFormatException e) {
-                                balance = 0;
-                                hasBalance = true;
-                            }
-                        }
-                    }
-
-
-                    if (line.contains("========================================================")) {
-                        if (hasBalance) {
-
-                            blocks[count] = block.toString();
-                            balances[count] = balance;
-                            count++;
-                        }
-
-                        // Reset for next block
-                        block.setLength(0);
-                        balance = 0;
-                        hasBalance = false;
-                    }
-                }
-
-                // Sort by balance descending
-                for (int i = 0; i < count - 1; i++) {
-                    for (int j = i + 1; j < count; j++) {
-                        if (balances[i] < balances[j]) {
-                            double tempBal = balances[i];
-                            balances[i] = balances[j];
-                            balances[j] = tempBal;
-
-                            String tempBlock = blocks[i];
-                            blocks[i] = blocks[j];
-                            blocks[j] = tempBlock;
+                if (line.toLowerCase().contains("balance due upon check-in")) {
+                    String[] parts = line.split(":");
+                    if (parts.length == 2) {
+                        try {
+                            String balanceStr = parts[1].replace("₱", "").replace(",", "").trim();
+                            balance = Double.parseDouble(balanceStr);
+                            hasBalance = true;
+                        } catch (NumberFormatException e) {
+                            balance = 0;
+                            hasBalance = true;
                         }
                     }
                 }
 
-                // Display sorted reservations
-                if (count == 0) {
-                    System.out.println("No reservations with balances found.");
-                } else {
-                    for (int i = 0; i < count; i++) {
-                        System.out.print(blocks[i]);
+                if (line.trim().startsWith("===") && block.toString().split("\n").length > 5) {
+                    if (hasBalance) {
+                        reservations[count] = block.toString();
+                        balances[count] = balance;
+                        count++;
                     }
+                    block.setLength(0);
+                    balance = 0;
+                    hasBalance = false;
                 }
-
-            } catch (IOException e) {
-                System.out.println("Error reading file.");
-                e.printStackTrace();
             }
+
+            if (count == 0) {
+                System.out.println("No reservations with balances found.");
+            } else {
+                // place the ung recently reservation to oldest
+                for (int i = count - 1; i >= 0; i--) {
+                    System.out.print(reservations[i]);
+                }
+            }
+
+        } catch (IOException e) {
+            System.out.println("Error reading file.");
+            e.printStackTrace();
         }
+    }
+    
 
     // Searches for reservation by Transaction ID and Client ID and adds "Checked-In" status
     // Used during guest arrival to officially log their check-in and copy to CHECKED_IN.txt
@@ -388,7 +374,7 @@ public class receptionist_menu {
                     foundClient = true;
                 }
 
-                // If we reach the end of a reservation block
+                
                 if (line.contains("========================================================")) {
                     String blockText = currentBlock.toString();
 
@@ -398,7 +384,7 @@ public class receptionist_menu {
                             System.out.println("This guest has already been checked in.");
 
                         } else {
-                            // Add check-in status before the separator line
+                            // Add check-in status 
                             blockText = blockText.replace(
                                     "========================================================",
                                     "Status: Guest Checked-In\n========================================================"
@@ -406,7 +392,7 @@ public class receptionist_menu {
                             found_reservation = true;
                             System.out.println("Guest successfully checked in.");
 
-                            // Copy the reservation to CHECKED_IN.txt
+                            // add the reservation to CHECKED_IN.txt
                             try {
                                 FileWriter checkedInWriter = new FileWriter(CHECKED_IN_FILE, true);
                                 checkedInWriter.write(blockText);
@@ -420,13 +406,13 @@ public class receptionist_menu {
                     }
 
                     newContent.append(blockText);
-                    currentBlock.setLength(0); // Clear the current block
+                    currentBlock.setLength(0); 
                     foundTransaction = false;
                     foundClient = false;
                 }
             }
 
-            // Write the updated content back to the file
+            // update the content in the file
             FileWriter writer = new FileWriter(RESERVE_FILE);
             writer.write(newContent.toString());
             writer.close();
@@ -451,6 +437,6 @@ public class receptionist_menu {
             String again = receptionist_scanner.next().trim().toUpperCase();
             if (!again.equals("Y")) break;
         }
-         */
+*/
     }
 }
