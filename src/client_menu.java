@@ -1,3 +1,4 @@
+import java.io.*;
 import java.util.Scanner;
 
 public class client_menu {
@@ -5,6 +6,9 @@ public class client_menu {
     private static final Scanner clientMenu_scanner = new Scanner(System.in);
 
     public static String logged_clientID, logged_PIN, logged_clientName;
+
+    private static final String RESERVE_FILE = "RESERVE.txt";
+    static final String CANCELLED_FILE = "CANCELLED.txt";
 
     public static void main(String[] args) {
         clientMenu(false);
@@ -66,12 +70,72 @@ public class client_menu {
                 finals_c1a_cabauatan_candelaria_vivas.homeMenu();
                 break;
             }
+            case 5:{
+                clientCancellationRequest();
+                break;
+            }
+
             default: {
                 System.out.println("Please enter a valid option!");
                 clientMenu(isClientLogin);
                 break;
             }
         }
+
+    }
+
+
+    public static void clientCancellationRequest() {
+
+        System.out.println("\n -----------------------------");
+        System.out.println("== Cancellation Request ==");
+        System.out.println();
+        hotel_staff_functions.viewClientReservations();
+
+        System.out.print("Enter the Transaction ID you want to request for cancellation: ");
+        String transIdReq = clientMenu_scanner.nextLine();
+
+        System.out.print("Are you sure you want to send cancelation request for Transaction ID " + transIdReq + "? (Y/N): ");
+        String confirmation = clientMenu_scanner.nextLine().trim().toLowerCase();
+
+        if (confirmation.equals("y")) {
+            System.out.print("Enter PIN for confirmation: ");
+            String confirmationPin = clientMenu_scanner.nextLine().trim();
+
+            if(confirmationPin.equals(client_login.pin)){
+                try(BufferedWriter reqToCancel = new BufferedWriter(new FileWriter(CANCELLED_FILE, true))){
+                    BufferedReader forReservationInfo = new BufferedReader(new FileReader("RESERVE.txt"));
+
+                    String infoLine;
+                    boolean infoFound = false;
+                    while ((infoLine = forReservationInfo.readLine()) != null) {
+                        if (infoLine.contains(transIdReq)) {
+                            infoFound = true;
+                            reqToCancel.write(infoLine);
+                            reqToCancel.newLine();
+
+                            reqToCancel.write("Status: Pending for approval");
+                            reqToCancel.flush();
+
+                            System.out.print("\"Your cancellation request has been submitted.");
+                            break;
+                        }
+                    }
+
+                    if (!infoFound) {
+                        System.out.println("Transaction ID not found in reservations.");
+                    }
+
+                } catch (IOException e) {
+                    System.out.println("Errr. please try again!");
+                }
+            }else{
+                System.out.println("Incorrect PIN. Please re-enter your PIN");
+
+            }
+
+        }
+
 
     }
 
