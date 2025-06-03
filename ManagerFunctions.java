@@ -12,7 +12,7 @@ public class ManagerFunctions {
     static final String CHECK_IN_FILE = "CHECK_IN.txt";
     static final String CANCELLED_FILE = "CANCELLED.txt"; // Added file for cancelled reservations
     static final String RESERVE_FILE = "RESERVE.txt"; // Added file for new reservations
-    static final int CLIENT_ID_LENGTH = 8;
+    static final int CLIENT_ID_LENGTH = 8; // "CL2025" (6 chars) + 4 random digits = 10 characters. Let's adjust this if needed
     static final Pattern EMAIL_PATTERN = Pattern.compile("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$");
     static final Pattern PHONE_PATTERN = Pattern.compile("^(09)\\d{9}$");
 
@@ -41,14 +41,13 @@ public class ManagerFunctions {
                 System.out.println("\nManager Options:");
                 System.out.println("1. Cancel Reservation");
                 System.out.println("2. View Client Info");
-                System.out.println("3. View Check-in Records");
-                System.out.println("4. View Reservations (Sorted by Date, Filtered by Balance)");
-                System.out.println("5. Make a Reservation"); // Added option to make a reservation
-                System.out.println("6. Exit");
+                System.out.println("3. View All Reservations (Date and Balance)");
+                System.out.println("4. Make a Reservation");
+                System.out.println("5. Exit");
                 System.out.print("Enter your choice: ");
                 try {
                     int choice = scanner.nextInt();
-                    scanner.nextLine(); 
+                    scanner.nextLine();
 
                     switch (choice) {
                         case 1:
@@ -62,18 +61,12 @@ public class ManagerFunctions {
                             viewClientInfo(clientIdToView);
                             break;
                         case 3:
-                            viewCheckInRecords();
+                            viewAllReservationsWithDateAndBalance();
                             break;
                         case 4:
-                            System.out.print("Enter maximum balance to filter reservations: ");
-                            double maxBalance = scanner.nextDouble();
-                            scanner.nextLine(); 
-                            viewReservationsByDateAndBalance(maxBalance);
-                            break;
-                        case 5: // Added case for making a reservation
                             makeReservation(scanner, clientId);
                             break;
-                        case 6:
+                        case 5:
                             running = false;
                             System.out.println("Exiting manager options.");
                             break;
@@ -82,7 +75,7 @@ public class ManagerFunctions {
                     }
                 } catch (InputMismatchException e) {
                     System.out.println("Invalid input. Please enter a number.");
-                    scanner.nextLine(); 
+                    scanner.nextLine();
                 }
             }
 
@@ -174,14 +167,12 @@ public class ManagerFunctions {
     }
 
     public static String generateClientId() throws IOException {
-        String year = String.valueOf(Calendar.getInstance().get(Calendar.YEAR));
-        String randomPart = generateRandomNumber(CLIENT_ID_LENGTH);
-        String clientId = "CL" + year + randomPart;
-        clientId = "CL2025" + generateRandomNumber(CLIENT_ID_LENGTH - 4); 
+        String prefix = "CL2025";
+        int randomNumberLength = 4; // 4 random numbers after "CL2025"
+        String clientId = prefix + generateRandomNumber(randomNumberLength);
 
         while (isClientIdExists(clientId)) {
-            randomPart = generateRandomNumber(CLIENT_ID_LENGTH);
-            clientId = "CL" + year + randomPart;
+            clientId = prefix + generateRandomNumber(randomNumberLength);
         }
         return clientId;
     }
@@ -321,57 +312,54 @@ public class ManagerFunctions {
         pw.close();
     }
 
-    /**
-     * Cancels a reservation for a given Client ID.  It reads the reservation
-     * file, finds the reservation associated with the Client ID, removes it,
-     * and writes the cancelled reservation details from RESERVE.txt to CANCELLED.txt.
-     *
-     * @param clientId The Client ID of the reservation to cancel.
-     * @throws IOException If an error occurs while reading or writing files.
-     */
-    public static void cancelReservation(String clientId) throws IOException {
-        File reserveFile = new File(RESERVE_FILE); //changed from reservation file to reserve file
-        File tempFile = new File("temp_reserve.txt"); // Changed to temp_reserve.txt
-        File cancelledFile = new File(CANCELLED_FILE);
-        FileWriter cancelledWriter = new FileWriter(cancelledFile, true);
-        PrintWriter cancelledPrintWriter = new PrintWriter(cancelledWriter);
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(reserveFile)); // Changed to reserveFile
-             BufferedWriter writer = new BufferedWriter(new FileWriter(tempFile))) {  // Changed to tempFile
+    public static void cancelReservation(String clientId) throws IOException {
+        Scanner scanner = new Scanner(System.in);
+        System.out.print("Are you sure you want to cancel the reservation for Client ID " + clientId + "? (Y/N): ");
+        String confirmation = scanner.nextLine().trim().toLowerCase();
+
+        if (!confirmation.equals("y")) {
+            System.out.println("Reservation cancellation aborted.");
+            return;
+        }
+
+        File reserveFile = new File(RESERVE_FILE);
+        File tempFile = new File("temp_reserve.txt");
+        File cancelledFile = new File(CANCELLED_FILE);
+
+        boolean reservationFound = false;
+        StringBuilder cancelledReservationDetails = new StringBuilder();
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(reserveFile));
+             BufferedWriter writer = new BufferedWriter(new FileWriter(tempFile));
+             PrintWriter cancelledPrintWriter = new PrintWriter(new FileWriter(cancelledFile, true))) {
 
             String currentLine;
-            boolean found = false;
-            boolean reservationFound = false;
-            StringBuilder cancelledReservationDetails = new StringBuilder();
-
-            String clientIdToCancel = clientId.trim(); // Trim the input Client ID
+            String clientIdToCancel = clientId.trim();
 
             while ((currentLine = reader.readLine()) != null) {
+                // If the current line contains a Client ID, check if it matches the one to cancel
                 if (currentLine.contains("Client ID: ")) {
                     String storedClientId = currentLine.substring(currentLine.indexOf(":") + 1).trim();
-                    if (storedClientId.equalsIgnoreCase(clientIdToCancel)) { // Use equalsIgnoreCase()
+                    if (storedClientId.equalsIgnoreCase(clientIdToCancel)) {
                         reservationFound = true;
                         cancelledReservationDetails.append(currentLine).append(System.getProperty("line.separator"));
 
-                        // Read until the end of the reservation
+                        // Read and append the rest of the reservation details until the separator
                         while ((currentLine = reader.readLine()) != null && !currentLine.startsWith("--------------------------")) {
                             cancelledReservationDetails.append(currentLine).append(System.getProperty("line.separator"));
-                            found = true;
                         }
                         if (currentLine != null) {
-                            //write the separator
-                            cancelledReservationDetails.append(currentLine).append(System.getProperty("line.separator"));
+                            cancelledReservationDetails.append(currentLine).append(System.getProperty("line.separator")); // Append the separator
                         }
 
-                        System.out.println("Reservation for Client ID " + clientIdToCancel + " cancelled.");
-
-                        // Write reservation details from RESERVE.txt to CANCELLED.txt
+                        // Write the cancelled reservation details to CANCELLED.txt
                         cancelledPrintWriter.println("--------------------------");
-                        cancelledPrintWriter.print(cancelledReservationDetails);
+                        cancelledPrintWriter.print(cancelledReservationDetails.toString());
                         cancelledPrintWriter.println("Cancellation Date: " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
                         cancelledPrintWriter.println("--------------------------");
-
-
+                        System.out.println("Reservation for Client ID " + clientIdToCancel + " has been successfully cancelled.");
+                        cancelledReservationDetails.setLength(0); // Clear for the next potential cancellation if needed
                     } else {
                         writer.write(currentLine + System.getProperty("line.separator"));
                     }
@@ -381,27 +369,23 @@ public class ManagerFunctions {
             }
 
             if (!reservationFound) {
-                System.out.println("No reservation found for Client ID: " + clientIdToCancel);
+                System.out.println("No reservation found for Client ID: " + clientIdToCancel + " to cancel.");
             }
 
         } catch (FileNotFoundException e) {
-            System.out.println("No reservation records found.");
+            System.out.println("No reservation records found in " + RESERVE_FILE + ".");
         } finally {
-            cancelledPrintWriter.close();
+
+            if (reserveFile.exists()) {
+                reserveFile.delete();
+            }
+            if (tempFile.exists()) {
+                tempFile.renameTo(reserveFile);
+            }
         }
-
-        reserveFile.delete(); // Changed to reserveFile
-        tempFile.renameTo(reserveFile); // Changed to tempFile and reserveFile
-
     }
 
-    /**
-     * Displays the client information for a given Client ID.  It reads the
-     * CLIENT_FILE and prints the details associated with the Client ID.
-     *
-     * @param clientId The Client ID to search for.
-     * @throws IOException If an error occurs while reading the file.
-     */
+
     public static void viewClientInfo(String clientId) throws IOException {
         File file = new File(CLIENT_FILE);
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
@@ -415,7 +399,7 @@ public class ManagerFunctions {
                     while ((line = reader.readLine()) != null && !line.startsWith("--------------------------")) {
                         System.out.println(line);
                     }
-                    System.out.println(line); // Print the separator
+                    System.out.println(line);
                     break;
                 }
             }
@@ -425,11 +409,6 @@ public class ManagerFunctions {
         }
     }
 
-    /**
-     * Displays all check-in records from the CHECK_IN_FILE.
-     *
-     * @throws IOException If an error occurs while reading the file.
-     */
     public static void viewCheckInRecords() throws IOException {
         File file = new File(CHECK_IN_FILE);
         System.out.println("\n--- Check-in Records ---");
@@ -443,83 +422,46 @@ public class ManagerFunctions {
         }
     }
 
-    /**
-     * Displays reservations, sorted by date, and filtered by a maximum balance.
-     * It reads reservation data from RESERVATION_FILE, parses the date and balance,
-     * filters based on the balance, sorts by date, and then prints the results.
-     *
-     * @param maxBalance The maximum balance allowed for a reservation to be displayed.
-     * @throws IOException If an error occurs while reading the file.
-     */
-    public static void viewReservationsByDateAndBalance(double maxBalance) throws IOException {
-        File file = new File(RESERVATION_FILE);
-        List<Reservation> reservations = new ArrayList<>();
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd"); // Consistent date format
 
+    public static void viewAllReservationsWithDateAndBalance() throws IOException {
+        File file = new File(RESERVE_FILE);
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+
+        System.out.println("\n--- All Reservations (Client ID, Date, and Balance) ---");
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String line;
             String clientId = null;
-            Date reservationDate = null;
-            double balance = 0.0;
-            boolean withinReservation = false; //track the reservation
+            String reservationDate = null;
+            String balance = null;
 
             while ((line = reader.readLine()) != null) {
-                if (line.startsWith("--------------------------")) {
-                    if (withinReservation && reservationDate != null) { // process only if a valid date was found.
-                        if (balance <= maxBalance) {
-                            reservations.add(new Reservation(clientId, reservationDate, balance));
-                        }
+                if (line.startsWith("Client ID:")) {
+                    clientId = line.substring(line.indexOf(":") + 1).trim();
+                } else if (line.startsWith("Reservation Date:")) {
+                    reservationDate = line.substring(line.indexOf(":") + 1).trim();
+                } else if (line.startsWith("Balance:")) {
+                    balance = line.substring(line.indexOf(":") + 1).trim();
+                } else if (line.startsWith("--------------------------")) {
+                    if (clientId != null && reservationDate != null && balance != null) {
+                        System.out.println("Client ID: " + clientId + ", Date: " + reservationDate + ", Balance: " + balance);
                     }
-                    
+                    // Reset for the next reservation block
                     clientId = null;
                     reservationDate = null;
-                    balance = 0.0;
-                    withinReservation = false;
-
-                } else if (line.startsWith("Client ID:")) {
-                    clientId = line.substring(line.indexOf(":") + 1).trim();
-                    withinReservation = true;
-                } else if (line.startsWith("Reservation Date:")) {
-                    String dateString = line.substring(line.indexOf(":") + 1).trim();
-                    try {
-                        reservationDate = dateFormat.parse(dateString);
-                    } catch (ParseException e) {
-                        System.err.println("Error parsing reservation date: " + dateString + ". Skipping reservation.");
-                        reservationDate = null; // Set to null to indicate an error
-                    }
-                } else if (line.startsWith("Balance:")) {
-                    try {
-                        balance = Double.parseDouble(line.substring(line.indexOf(":") + 1).trim());
-                    } catch (NumberFormatException e) {
-                        System.err.println("Error parsing balance: " + line + ".  Setting balance to 0.");
-                        balance = 0.0;
-                    }
+                    balance = null;
                 }
             }
-            //handle last reservation
-            if (withinReservation && reservationDate != null && balance <= maxBalance) {
-                reservations.add(new Reservation(clientId, reservationDate, balance));
+            // Handle the last reservation block if the file doesn't end with a separator
+            if (clientId != null && reservationDate != null && balance != null) {
+                System.out.println("Client ID: " + clientId + ", Date: " + reservationDate + ", Balance: " + balance);
             }
 
         } catch (FileNotFoundException e) {
             System.out.println("No reservation records found.");
-            return; // Important: Exit the method if no file
-        }
-
-        // Sort reservations by date
-        reservations.sort(Comparator.comparing(Reservation::getReservationDate));
-
-        System.out.println("\n--- Reservations (Sorted by Date, Balance <= " + maxBalance + ") ---");
-        if (reservations.isEmpty()) {
-            System.out.println("No reservations found matching the criteria.");
-        } else {
-            for (Reservation res : reservations) {
-                System.out.println("Client ID: " + res.getClientId() + ", Date: " + dateFormat.format(res.getReservationDate()) + ", Balance: " + res.getBalance());
-            }
         }
     }
 
-    // Helper class to represent a reservation for sorting
+
     static class Reservation {
         String clientId;
         Date reservationDate;
@@ -551,9 +493,9 @@ public class ManagerFunctions {
         PrintWriter reservePrintWriter = new PrintWriter(reserveWriter);
 
         System.out.println("\n--- Make a Reservation ---");
-        System.out.println("Client ID: " + clientId); // Show the Client ID
+        System.out.println("Client ID: " + clientId);
 
-        // Get reservation details from the user
+        // Get reservation date
         System.out.print("Enter reservation date (yyyy-MM-dd): ");
         String reservationDateStr = scanner.nextLine();
         Date reservationDate = null;
@@ -561,12 +503,80 @@ public class ManagerFunctions {
             reservationDate = new SimpleDateFormat("yyyy-MM-dd").parse(reservationDateStr);
         } catch (ParseException e) {
             System.out.println("Invalid date format. Please use yyyy-MM-dd.");
-            return; // Exit the method if the date is invalid
+            return;
+        }
+
+        // Get facility type
+        String facilityType = "";
+        int maxCapacity = 0;
+        boolean validFacility = false;
+        while (!validFacility) {
+            System.out.println("Select facility type:");
+            System.out.println("1. Single Room (Max 2 people)");
+            System.out.println("2. Double Room (Max 3 people)");
+            System.out.println("3. King Room (Max 4 people)");
+            System.out.println("4. Suite (Max 6 people)");
+            System.out.print("Enter your choice (1-4): ");
+            int facilityChoice = -1;
+            try {
+                facilityChoice = scanner.nextInt();
+                scanner.nextLine(); // Consume newline
+            } catch (InputMismatchException e) {
+                System.out.println("Invalid input. Please enter a number between 1 and 4.");
+                scanner.nextLine(); // Consume the invalid input
+                continue;
+            }
+
+            switch (facilityChoice) {
+                case 1:
+                    facilityType = "Single Room";
+                    maxCapacity = 2;
+                    validFacility = true;
+                    break;
+                case 2:
+                    facilityType = "Double Room";
+                    maxCapacity = 3;
+                    validFacility = true;
+                    break;
+                case 3:
+                    facilityType = "King Room";
+                    maxCapacity = 4;
+                    validFacility = true;
+                    break;
+                case 4:
+                    facilityType = "Suite";
+                    maxCapacity = 6;
+                    validFacility = true;
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please select a number between 1 and 4.");
+            }
+        }
+
+        // Get number of people with validation
+        int numberOfPeople = 0;
+        boolean validInput = false;
+        while (!validInput) {
+            System.out.print("Enter number of people: ");
+            try {
+                numberOfPeople = scanner.nextInt();
+                scanner.nextLine(); // Consume newline
+                if (numberOfPeople > 0 && numberOfPeople <= maxCapacity) {
+                    validInput = true;
+                } else if (numberOfPeople <= 0) {
+                    System.out.println("Number of people must be greater than zero.");
+                } else {
+                    System.out.println("Number of people exceeds the maximum capacity for " + facilityType + " (Max " + maxCapacity + " people).");
+                }
+            } catch (InputMismatchException e) {
+                System.out.println("Invalid input. Please enter a valid number.");
+                scanner.nextLine(); // Consume the invalid input
+            }
         }
 
         System.out.print("Enter balance: ");
         double balance = scanner.nextDouble();
-        scanner.nextLine(); // Consume newline
+        scanner.nextLine();
 
         System.out.print("Enter room number: ");
         String roomNumber = scanner.nextLine();
@@ -575,14 +585,14 @@ public class ManagerFunctions {
         reservePrintWriter.println("--------------------------");
         reservePrintWriter.println("Client ID: " + clientId);
         reservePrintWriter.println("Reservation Date: " + new SimpleDateFormat("yyyy-MM-dd").format(reservationDate));
+        reservePrintWriter.println("Facility Type: " + facilityType);
+        reservePrintWriter.println("Number of People: " + numberOfPeople);
         reservePrintWriter.println("Balance: " + balance);
-        reservePrintWriter.println("Room Number: " + roomNumber); 
+        reservePrintWriter.println("Room Number: " + roomNumber);
         reservePrintWriter.println("--------------------------");
         reservePrintWriter.close();
 
-        System.out.println("Reservation successfully made and recorded in RESERVE.txt.");
-
-        //updateReservationFile(clientId, reservationDate, balance, roomNumber); //update
+        System.out.println("Reservation successful!");
     }
 
     //update the reservation file
