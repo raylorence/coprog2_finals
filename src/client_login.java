@@ -5,6 +5,7 @@ public class client_login {
 
     private static final String CLIENT_FILE = finals_c1a_cabauatan_candelaria_vivas.CLIENT_FILE;
     private static final Scanner client_login_scanner = new Scanner(System.in);
+    public static String pin;
 
     public static void main(String[] args) {
         boolean login = loginMenu();
