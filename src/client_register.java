@@ -3,60 +3,102 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Client Registration class for the DLSL Hotel Reservation System.
+ * This class handles the registration of new clients, including collecting and validating
+ * client information, generating a unique client ID, and saving the client information
+ * to the client database.
+ */
 public class client_register {
 
+    // Constants and variables
+    private static final String CLIENT_FILE = finals_c1a_cabauatan_candelaria_vivas.CLIENT_FILE; // Path to client database file
+    private static final int CLIENT_ID_LENGTH = 8; // Length of the random part of client ID
 
-    private static final String CLIENT_FILE = finals_c1a_cabauatan_candelaria_vivas.CLIENT_FILE;
-    private static final int CLIENT_ID_LENGTH = 8;
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$");
-    private static final Pattern PHONE_PATTERN = Pattern.compile("^(09)\\d{9}$");
+    // Regular expression patterns for validation
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$"); // Email validation pattern
+    private static final Pattern PHONE_PATTERN = Pattern.compile("^(09)\\d{9}$"); // Philippine phone number validation pattern
+
+    // Scanner for user input
     private static final Scanner client_register_sc = new Scanner(System.in);
 
-    private static String last_name, first_name, address, email, phoneNumber, PIN;
+    // Variables to store client information
+    private static String last_name;    // Client's last name
+    private static String first_name;   // Client's first name
+    private static String address;      // Client's address
+    private static String email;        // Client's email address
+    private static String phoneNumber;  // Client's phone number
+    private static String PIN;          // Client's 6-digit PIN
 
 
+    /**
+     * Main method for testing the client registration independently
+     * @param args Command line arguments (not used)
+     */
     public static void main(String[] args) {
-
         clientRegistration();
     }
 
+    /**
+     * Handles the client registration process
+     * Collects client information, validates it, generates a client ID,
+     * and saves the information to the client database
+     */
     public static void clientRegistration() {
-
+        // Initialize necessary files before starting
         finals_c1a_cabauatan_candelaria_vivas.initializeFiles();
 
         try {
-            registerClient(false, true,true,true,true, true);
+            System.out.println("\n=== Client Registration ===");
+            System.out.println("Welcome to the DLSL Hotel client registration system.");
+            System.out.println("Please provide the following information to create your account.");
 
+            // Collect client information (all fields are required for first-time registration)
+            registerClient(false, true, true, true, true, true);
+
+            // Verify the information with the client
+            boolean infoConfirmed = false;
             do {
-                System.out.println("Let's check your information.");
-            } while (!doubleCheck(last_name, first_name, address, email, phoneNumber, PIN));
+                System.out.println("\nPlease review your information for accuracy:");
+                infoConfirmed = doubleCheck(last_name, first_name, address, email, phoneNumber, PIN);
+            } while (!infoConfirmed);
 
+            // Generate a unique client ID
             String clientId = generateClientId();
 
-
+            // Save client information to the database
             saveClientToFile(last_name, first_name, address, email, phoneNumber, clientId, PIN);
 
-            System.out.println("Client registration successful!");
+            // Confirm successful registration
+            System.out.println("\n=== Registration Successful! ===");
             System.out.println("Your Client ID is: " + clientId);
-
+            System.out.println("Please keep your Client ID and PIN secure.");
+            System.out.println("You will need them to log in to your account.");
 
         } catch (IOException e) {
-            System.err.println("An error occurred: " + e.getMessage());
+            System.err.println("An error occurred during registration: " + e.getMessage());
+            System.err.println("Please try again later or contact support.");
         }
-
-        client_register_sc.close();
     }
 
-    // boolean variables are used to check if the user wants to change information or not.
-    private static void registerClient(boolean retry, boolean name_change, boolean address_change, boolean email_change, boolean phone_change, boolean PIN_change) throws IOException {
-
-
+    /**
+     * Collects and validates client information
+     * 
+     * @param retry Indicates if this is a retry after validation failure
+     * @param name_change Indicates if name information should be collected
+     * @param address_change Indicates if address information should be collected
+     * @param email_change Indicates if email information should be collected
+     * @param phone_change Indicates if phone information should be collected
+     * @param PIN_change Indicates if PIN information should be collected
+     * @throws IOException If there's an error during the registration process
+     */
+    private static void registerClient(boolean retry, boolean name_change, boolean address_change, 
+                                      boolean email_change, boolean phone_change, boolean PIN_change) throws IOException {
+        // Display appropriate header based on whether this is initial registration or a retry
         if (!retry) {
-            System.out.println("Client Registration");
-            System.out.println("-------------------");
-            System.out.println("Personal Info:");
+            System.out.println("\n--- Personal Information ---");
         } else {
-            System.out.println("Please type your information correctly.");
+            System.out.println("\nPlease update the requested information:");
         }
 
 
@@ -178,47 +220,116 @@ public class client_register {
 
     }
 
+    /**
+     * Validates an email address against a standard email pattern
+     * 
+     * @param email The email address to validate
+     * @return boolean True if the email is valid, false otherwise
+     */
     private static boolean isValidEmail(String email) {
-        if (email == null) {
+        if (email == null || email.trim().isEmpty()) {
+            System.out.println("Email cannot be empty.");
             return false;
         }
+
         Matcher matcher = EMAIL_PATTERN.matcher(email);
-        return matcher.matches();
+        boolean isValid = matcher.matches();
+
+        if (!isValid) {
+            System.out.println("Invalid email format. Please use a standard email format (e.g., name@example.com).");
+        }
+
+        return isValid;
     }
 
+    /**
+     * Validates a Philippine phone number (must start with 09 and have 11 digits total)
+     * 
+     * @param number The phone number to validate
+     * @return boolean True if the phone number is valid, false otherwise
+     */
     private static boolean isValidPhoneNumber(String number) {
-        if (number == null) {
+        if (number == null || number.trim().isEmpty()) {
+            System.out.println("Phone number cannot be empty.");
             return false;
         }
+
         Matcher matcher = PHONE_PATTERN.matcher(number);
-        return matcher.matches();
+        boolean isValid = matcher.matches();
+
+        if (!isValid) {
+            System.out.println("Invalid phone number format. Philippine phone numbers must start with '09' and have 11 digits total.");
+            System.out.println("Example: 09123456789");
+        }
+
+        return isValid;
     }
+
+    /**
+     * Generates a unique client ID in the format CL[YEAR][RANDOM_NUMBER]
+     * 
+     * @return String The generated client ID
+     * @throws IOException If there's an error checking if the ID exists
+     */
     private static String generateClientId() throws IOException {
+        // Get current year
         String year = String.valueOf(Calendar.getInstance().get(Calendar.YEAR));
+
+        // Generate random part of the ID
         String randomPart = generateRandomNumber();
+
+        // Combine to form client ID
         String clientId = "CL" + year + randomPart;
 
+        // Ensure the ID is unique
+        int attempts = 0;
         while (isClientIdExists(clientId)) {
-            randomPart = generateRandomNumber();
+            if (attempts++ > 100) {
+                // Avoid infinite loop if there's an issue
+                System.out.println("Warning: Having difficulty generating a unique ID. Using timestamp.");
+                randomPart = String.valueOf(System.currentTimeMillis() % 100000000);
+            } else {
+                randomPart = generateRandomNumber();
+            }
             clientId = "CL" + year + randomPart;
         }
+
         return clientId;
     }
 
+    /**
+     * Generates a random number string of specified length
+     * 
+     * @return String The generated random number
+     */
     private static String generateRandomNumber() {
         Random random = new Random();
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < client_register.CLIENT_ID_LENGTH; i++) {
+
+        // Generate random digits
+        for (int i = 0; i < CLIENT_ID_LENGTH; i++) {
             sb.append(random.nextInt(10)); 
         }
+
         return sb.toString();
     }
 
+    /**
+     * Checks if a client ID already exists in the client database
+     * 
+     * @param clientId The client ID to check
+     * @return boolean True if the client ID exists, false otherwise
+     * @throws IOException If there's an error reading the client file
+     */
     private static boolean isClientIdExists(String clientId) throws IOException {
         File file = new File(CLIENT_FILE);
+
+        // If file doesn't exist, no clients exist yet
         if (!file.exists()) {
             return false; 
         }
+
+        // Check if the client ID exists in the file
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String line;
             while ((line = reader.readLine()) != null) {
@@ -229,14 +340,28 @@ public class client_register {
                     }
                 }
             }
+        } catch (IOException e) {
+            System.err.println("Error checking if client ID exists: " + e.getMessage());
+            throw e;
         }
+
         return false; 
     }
 
-
-    // double checks if user information is correct.
+    /**
+     * Displays client information and asks for confirmation
+     * If information is incorrect, allows the client to change specific fields
+     * 
+     * @param last_name Client's last name
+     * @param first_name Client's first name
+     * @param address Client's address
+     * @param email Client's email
+     * @param phoneNumber Client's phone number
+     * @param PIN Client's PIN
+     * @return boolean True if information is confirmed, false otherwise
+     */
     private static boolean doubleCheck(String last_name, String first_name, String address, String email, String phoneNumber, String PIN) {
-
+        // Display client information for review
         System.out.println("--------------------------");
         System.out.println("Name: " + last_name + ", " + first_name);
         System.out.println("Address: " + address);
@@ -245,116 +370,168 @@ public class client_register {
         System.out.println("PIN: " + PIN);
         System.out.println("--------------------------");
 
-        System.out.println("Are you sure your information is correct? (Y/N)");
-        char change_infochoice = client_register_sc.next().toLowerCase().charAt(0);
+        // Ask for confirmation
+        System.out.print("Is this information correct? (Y/N): ");
 
-        while (change_infochoice != 'y' && change_infochoice != 'n') {
+        try {
+            String input = client_register_sc.next().toLowerCase().trim();
+            client_register_sc.nextLine(); // Clear the buffer
+
+            if (input.isEmpty()) {
+                System.out.println("Please enter Y or N!");
+                return false;
+            }
+
+            char change_infochoice = input.charAt(0);
+
+            // Validate input
+            while (change_infochoice != 'y' && change_infochoice != 'n') {
+                System.out.println("Invalid input. Please enter Y or N.");
+                System.out.print("Is this information correct? (Y/N): ");
+                input = client_register_sc.next().toLowerCase().trim();
+                client_register_sc.nextLine(); // Clear the buffer
+
+                if (!input.isEmpty()) {
+                    change_infochoice = input.charAt(0);
+                }
+            }
+
+            // Process response
+            if (change_infochoice == 'y') {
+                System.out.println("Information confirmed.");
+                return true;
+            } else {
+                System.out.println("Let's update your information.");
+                changeWhichClient();
+                return false;
+            }
+        } catch (Exception e) {
             System.out.println("Invalid input. Please try again.");
-            System.out.println("Are you sure your information is correct? (Y/N)");
-            change_infochoice = client_register_sc.next().toLowerCase().charAt(0);
+            client_register_sc.nextLine(); // Clear the buffer
+            return false;
         }
-
-        boolean correct_info = false;
-        if (change_infochoice == 'y') {
-            correct_info = true;
-        } else {
-            changeWhichClient();
-        }
-        return correct_info;
     }
 
+    /**
+     * Allows the client to select which information to change
+     * Calls registerClient with appropriate parameters based on selection
+     */
     private static void changeWhichClient() {
-
         byte choice = 0;
+        boolean validInput = false;
 
-        do {
+        while (!validInput) {
             try {
-                System.out.println("Which do you want to change?");
+                // Display menu for information change options
+                System.out.println("\n--- Update Information ---");
+                System.out.println("Which information would you like to change?");
                 System.out.println("1. Name");
                 System.out.println("2. Address");
                 System.out.println("3. Email");
                 System.out.println("4. Phone Number");
                 System.out.println("5. PIN");
                 System.out.println("6. All Information");
+                System.out.print("Enter your choice (1-6): ");
+
+                // Get user input and validate
                 choice = client_register_sc.nextByte();
+                client_register_sc.nextLine(); // Clear the buffer to prevent input issues
 
                 if (choice > 6 || choice < 1) {
-                    System.out.println("Invalid input. Please enter between 1 and 6.");
+                    System.out.println("Invalid input. Please enter a number between 1 and 6.");
+                    continue;
                 }
 
+                validInput = true; // Valid input received
             }
-            catch (Exception e) {
-                System.out.println("Invalid input. Please try again.");
-                client_register_sc.nextLine();
-            }
-        } while (choice > 6 || choice < 1);
-
-        switch (choice) {
-            case 1: {
-                try {
-                    registerClient(true, true,false,false,false, false);
-                } catch (IOException e) {
-                    System.err.println("An error occurred: " + e.getMessage());
-                }
-                break;
-            }
-            case 2: {
-                try {
-                    registerClient(true, false,true,false,false, false);
-                } catch (IOException e) {
-                    System.err.println("An error occurred: " + e.getMessage());
-                }
-                break;
-            }
-            case 3: {
-                try {
-                    registerClient(true, false,false,true,false, false);
-                } catch (IOException e) {
-                    System.err.println("An error occurred: " + e.getMessage());
-                }
-                break;
-            }
-            case 4: {
-                try {
-                    registerClient(true, false,false,false,true, false);
-                } catch (IOException e) {
-                    System.err.println("An error occurred: " + e.getMessage());
-                }
-                break;
-            }
-            case 5 : {
-                try {
-                    registerClient(true, false,false,false,false, true);
-                } catch (IOException e) {
-                    System.err.println("An error occurred: " + e.getMessage());
-                }
-                break;
-            }
-            case 6: {
-                try {
-                    registerClient(true, true,true,true,true, true);
-                } catch (IOException e) {
-                    System.err.println("An error occurred: " + e.getMessage());
-                }
-                break;
+            catch (InputMismatchException e) {
+                System.out.println("Invalid input. Please enter a number between 1 and 6.");
+                client_register_sc.nextLine(); // Clear the buffer to prevent input issues
             }
         }
 
+        // Process user selection
+        try {
+            switch (choice) {
+                case 1: { // Change name
+                    System.out.println("\nUpdating name information:");
+                    registerClient(true, true, false, false, false, false);
+                    break;
+                }
+                case 2: { // Change address
+                    System.out.println("\nUpdating address information:");
+                    registerClient(true, false, true, false, false, false);
+                    break;
+                }
+                case 3: { // Change email
+                    System.out.println("\nUpdating email information:");
+                    registerClient(true, false, false, true, false, false);
+                    break;
+                }
+                case 4: { // Change phone number
+                    System.out.println("\nUpdating phone number information:");
+                    registerClient(true, false, false, false, true, false);
+                    break;
+                }
+                case 5: { // Change PIN
+                    System.out.println("\nUpdating PIN information:");
+                    registerClient(true, false, false, false, false, true);
+                    break;
+                }
+                case 6: { // Change all information
+                    System.out.println("\nUpdating all information:");
+                    registerClient(true, true, true, true, true, true);
+                    break;
+                }
+                default: { // Should never reach here due to input validation
+                    System.out.println("Invalid option. No changes made.");
+                    break;
+                }
+            }
+        } catch (IOException e) {
+            System.err.println("An error occurred while updating information: " + e.getMessage());
+            System.err.println("Please try again later or contact support.");
+        }
     }
 
-    private static void saveClientToFile(String last_name, String first_name, String address, String email, String phoneNumber, String clientId, String PIN) throws IOException {
-        File file = new File(CLIENT_FILE);
-        FileWriter fw = new FileWriter(file, true);
-        PrintWriter pw = new PrintWriter(fw);
+    /**
+     * Saves client information to the client database file
+     * 
+     * @param last_name Client's last name
+     * @param first_name Client's first name
+     * @param address Client's address
+     * @param email Client's email
+     * @param phoneNumber Client's phone number
+     * @param clientId Client's ID
+     * @param PIN Client's PIN
+     * @throws IOException If there's an error writing to the client file
+     */
+    private static void saveClientToFile(String last_name, String first_name, String address, 
+                                        String email, String phoneNumber, String clientId, 
+                                        String PIN) throws IOException {
+        try {
+            // Open file for appending
+            File file = new File(CLIENT_FILE);
+            FileWriter fw = new FileWriter(file, true);
+            PrintWriter pw = new PrintWriter(fw);
 
-        pw.println("--------------------------");
-        pw.println("Client ID: " + clientId);
-        pw.println("Name: " + last_name + ", " + first_name);
-        pw.println("Address: " + address);
-        pw.println("Email: " + email);
-        pw.println("Phone Number: " + phoneNumber);
-        pw.println("PIN: " + PIN);
-        pw.println("--------------------------");
-        pw.close();
+            // Write client information to file
+            pw.println("--------------------------");
+            pw.println("Client ID: " + clientId);
+            pw.println("Name: " + last_name + ", " + first_name);
+            pw.println("Address: " + address);
+            pw.println("Email: " + email);
+            pw.println("Phone Number: " + phoneNumber);
+            pw.println("PIN: " + PIN);
+            pw.println("--------------------------");
+
+            // Close the file
+            pw.close();
+
+            System.out.println("Client information saved successfully.");
+        } catch (IOException e) {
+            System.err.println("Error saving client information: " + e.getMessage());
+            throw e; // Re-throw to be handled by caller
+        }
     }
 }
