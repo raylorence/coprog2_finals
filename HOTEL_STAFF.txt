@@ -1,0 +1,18 @@
+--------------------------
+Staff ID: ST202400001
+Name: John Smith
+Address: 123 Main St
+Email: john.smith@hotel.com
+Phone Number: 09123456789
+PIN: 123456
+Manager: Yes
+--------------------------
+--------------------------
+Staff ID: ST202400002
+Name: Jane Doe
+Address: 456 Oak St
+Email: jane.doe@hotel.com
+Phone Number: 09876543210
+PIN: 654321
+Manager: No
+--------------------------

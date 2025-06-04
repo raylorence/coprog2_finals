@@ -1,0 +1,50 @@
+Transaction ID: TR05172025313586
+Client ID: CL202568539583
+Name: Cabauatan, Raymond
+
+Check-in Date: 05/18/2025
+Check-out Date: 05/19/2025
+
+No. of facilities reserved: 3
+
+Facility #1: Single Room
+Guests: 3
+Base Price: ₱1500.00
+Additional Charges: ₱500.00
+Meal Options:
+Breakfast: FREE
+Lunch: ₱750.00
+Dinner: ₱1050.00
+Subtotal: ₱3800.00
+
+Facility #2: Suite
+Guests: 14
+Base Price: ₱4000.00
+Additional Charges: ₱4500.00
+Meal Options:
+Breakfast: FREE
+Lunch: ₱4250.00
+Dinner: ₱5950.00
+Subtotal: ₱18700.00
+
+Facility #3: Single Room
+Guests: 2
+Base Price: ₱1500.00
+Additional Charges: ₱0.00
+Meal Options:
+Breakfast: FREE
+Dinner: ₱6650.00
+Subtotal: ₱8150.00
+
+
+SUMMARY:
+Total Guests: 19
+Facility Charges: ₱12000.00
+Meal Charges: ₱18650.00
+Payment Option: 30% Reservation Fee
+30% of ₱30650.00 = ₱9195.00
+Balance Due Upon Check-in: ₱21455.00
+
+Final Total Amount: ₱30650.00
+Status: Guest Checked-In
+========================================================

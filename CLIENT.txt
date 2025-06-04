@@ -1,0 +1,24 @@
+--------------------------
+Client ID: CL202568539583
+Name: Cabauatan, Raymond
+Address: Padre Garcia
+Email: raymondlrnc@gmail.com
+Phone Number: 09454236173
+PIN: 123456
+--------------------------
+--------------------------
+Client ID: CL202596290315
+Name: Vivas, Frank
+Address: De La Salle Lipa
+Email: vivasfrank@gmail.com
+Phone Number: 09123456789
+PIN: 123456
+--------------------------
+--------------------------
+Client ID: CL202538296424
+Name: Candelaria, Justine
+Address: De La Salle Lipa
+Email: candelariajustine@gmail.com
+Phone Number: 09123456789
+PIN: 123456
+--------------------------
