@@ -27,7 +27,7 @@
 - receptionist_menu.java
 - reserve_creation.java
 
-### File Structure
+### Data File Structure
 The system uses several text files to store data:
 - CLIENT.txt: Stores client information
 - RESERVE.txt: Stores reservation information
