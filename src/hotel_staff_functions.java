@@ -192,21 +192,23 @@ public class hotel_staff_functions {
                 System.out.println("1. Search for Reservation by Transaction ID");
                 System.out.println("2. View a Client's Reservations");
                 System.out.println("3. View all Reservations");
-                System.out.println("4. Return to Previous Menu");
+                System.out.println("4. Sort Reservations by Date");
+                System.out.println("5. Filter Reservations with Remaining Balance");
+                System.out.println("6. Return to Previous Menu");
                 System.out.print("Select option: ");
 
                 // Get user input and validate
                 option = staff_scanner.nextByte();
                 staff_scanner.nextLine(); // Clear the buffer to prevent input issues
 
-                if (option < 1 || option > 4) {
-                    System.out.println("Please enter a valid option (1-4)!");
+                if (option < 1 || option > 6) {
+                    System.out.println("Please enter a valid option (1-6)!");
                     continue;
                 }
 
                 validInput = true; // Valid input received
             } catch (InputMismatchException e) {
-                System.out.println("Please enter a valid option (1-4)!");
+                System.out.println("Please enter a valid option (1-6)!");
                 staff_scanner.nextLine(); // Clear the buffer to prevent input issues
             }
         }
@@ -222,11 +224,17 @@ public class hotel_staff_functions {
             case 3: // View all reservations
                 viewReservationRecords();
                 break;
-            case 4: // Return to previous menu
+            case 4: // Sort reservations by date
+                sortReservationsByDate();
+                break;
+            case 5: // Filter reservations with balance
+                filterReservationsWithBalance();
+                break;
+            case 6: // Return to previous menu
                 System.out.println("Returning to previous menu...");
                 return;
             default: // Should never reach here due to input validation
-                System.out.println("Invalid option! Please enter a number between 1 and 4.");
+                System.out.println("Invalid option! Please enter a number between 1 and 6.");
                 viewReservationMenu();
                 break;
         }

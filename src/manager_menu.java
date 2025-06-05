@@ -32,12 +32,10 @@ public class manager_menu {
                     System.out.println("1. View Client Information");
                     System.out.println("2. View Reservation Records");
                     System.out.println("3. View Checked-In Reservations");
-                    System.out.println("4. Sort Reservations by Date");
-                    System.out.println("5. Filter Reservations with Remaining Balance");
-                    System.out.println("6. Check-In Guest");
-                    System.out.println("7. Register a Client");
-                    System.out.println("8. Create a Reservation for a Client");
-                    System.out.println("9. Cancel a Reservation for a Client");
+                    System.out.println("4. Check-In Guest");
+                    System.out.println("5. Register a Client");
+                    System.out.println("6. Create a Reservation for a Client");
+                    System.out.println("7. Cancel a Reservation for a Client");
                     System.out.println("0. Exit to Main Menu");
                     System.out.print("Select option: ");
 
@@ -45,14 +43,14 @@ public class manager_menu {
                     manager_scanner.nextLine(); // clear buffer
                     System.out.println();
 
-                    if (option > 9 || option < 0) {
-                        System.out.println("Please enter a valid option (0-9)!");
+                    if (option > 7 || option < 0) {
+                        System.out.println("Please enter a valid option (0-7)!");
                         continue;
                     }
 
                     validInput = true; // Valid input received
                 } catch (Exception e) {
-                    System.out.println("Please enter a valid option (0-9)!");
+                    System.out.println("Please enter a valid option (0-7)!");
                     manager_scanner.nextLine(); // clear buffer
                 }
             }
@@ -85,42 +83,28 @@ public class manager_menu {
                         managerMenu(); // Return to manager menu
                         break;
                     }
-                    case 4: { // Sort reservations by date
-                        hotel_staff_functions.sortReservationsByDate();
-                        System.out.println("\nPress Enter to continue to menu...");
-                        manager_scanner.nextLine();
-                        managerMenu(); // Return to manager menu
-                        break;
-                    }
-                    case 5: { // Filter reservations with balance
-                        hotel_staff_functions.filterReservationsWithBalance();
-                        System.out.println("\nPress Enter to continue to menu...");
-                        manager_scanner.nextLine();
-                        managerMenu(); // Return to manager menu
-                        break;
-                    }
-                    case 6: { // Check-in guest
+                    case 4: { // Check-in guest
                         hotel_staff_functions.checkInGuest();
                         System.out.println("\nPress Enter to continue to menu...");
                         manager_scanner.nextLine();
                         managerMenu(); // Return to manager menu
                         break;
                     }
-                    case 7: { // Register a client
+                    case 5: { // Register a client
                         client_register.clientRegistration();
                         System.out.println("\nPress Enter to continue to menu...");
                         manager_scanner.nextLine();
                         managerMenu(); // Return to manager menu
                         break;
                     }
-                    case 8: { // Create a reservation for a client
+                    case 6: { // Create a reservation for a client
                         reserve_creation.reserveCreation(true);
                         System.out.println("\nPress Enter to continue to menu...");
                         manager_scanner.nextLine();
                         managerMenu(); // Return to manager menu
                         break;
                     }
-                    case 9: { // Cancel a reservation for a client
+                    case 7: { // Cancel a reservation for a client
                         cancelReservation();
                         System.out.println("\nPress Enter to continue to menu...");
                         manager_scanner.nextLine();
@@ -128,7 +112,7 @@ public class manager_menu {
                         break;
                     }
                     default: { // Should never reach here due to input validation
-                        System.out.println("Invalid option! Please enter a number between 0 and 9.");
+                        System.out.println("Invalid option! Please enter a number between 0 and 7.");
                         managerMenu(); // Return to manager menu
                         break;
                     }

@@ -27,26 +27,24 @@ public class receptionist_menu {
                 System.out.println("1. View Client Information");
                 System.out.println("2. View Reservation Records");
                 System.out.println("3. View Checked-In Reservations");
-                System.out.println("4. Sort Reservations by Date");
-                System.out.println("5. Filter Reservations with Remaining Balance");
-                System.out.println("6. Check-In Guest");
-                System.out.println("7. Register a Client");
-                System.out.println("8. Create a Reservation for a Client");
-                System.out.println("9. Exit to Main Menu");
+                System.out.println("4. Check-In Guest");
+                System.out.println("5. Register a Client");
+                System.out.println("6. Create a Reservation for a Client");
+                System.out.println("7. Exit to Main Menu");
                 System.out.print("Select option: ");
 
                 option = receptionist_scanner.nextByte(); 
                 receptionist_scanner.nextLine(); // Clear the buffer
                 System.out.println();
 
-                if (option > 9 || option < 1) {
-                    System.out.println("Please enter a valid option (1-9)!");
+                if (option > 7 || option < 1) {
+                    System.out.println("Please enter a valid option (1-7)!");
                     continue;
                 }
 
                 validInput = true; // Valid input received
             } catch (Exception e) {
-                System.out.println("Please enter a valid option (1-9)!");
+                System.out.println("Please enter a valid option (1-7)!");
                 receptionist_scanner.nextLine(); // Clear the buffer
             }
         }
@@ -74,47 +72,33 @@ public class receptionist_menu {
                 receptionistMenu(); // Return to receptionist menu
                 break;
             }
-            case 4: { // Sort reservations by date
-                hotel_staff_functions.sortReservationsByDate();
-                System.out.println("\nPress Enter to continue to menu...");
-                receptionist_scanner.nextLine();
-                receptionistMenu(); // Return to receptionist menu
-                break;
-            }
-            case 5: { // Filter reservations with balance
-                hotel_staff_functions.filterReservationsWithBalance();
-                System.out.println("\nPress Enter to continue to menu...");
-                receptionist_scanner.nextLine();
-                receptionistMenu(); // Return to receptionist menu
-                break;
-            }
-            case 6: { // Check-in guest
+            case 4: { // Check-in guest
                 hotel_staff_functions.checkInGuest();
                 System.out.println("\nPress Enter to continue to menu...");
                 receptionist_scanner.nextLine();
                 receptionistMenu(); // Return to receptionist menu
                 break;
             }
-            case 7: { // Register a client
+            case 5: { // Register a client
                 client_register.clientRegistration();
                 System.out.println("\nPress Enter to continue to menu...");
                 receptionist_scanner.nextLine();
                 receptionistMenu(); // Return to receptionist menu
                 break;
             }
-            case 8: { // Create a reservation for a client
+            case 6: { // Create a reservation for a client
                 reserve_creation.reserveCreation(true);
                 System.out.println("\nPress Enter to continue to menu...");
                 receptionist_scanner.nextLine();
                 receptionistMenu(); // Return to receptionist menu
                 break;
             }
-            case 9: { // Exit to main menu
+            case 7: { // Exit to main menu
                 System.out.println("Returning to main menu...");
                 return; // Return to main menu
             }
             default: { // Should never reach here due to input validation
-                System.out.println("Invalid option! Please enter a number between 1 and 9.");
+                System.out.println("Invalid option! Please enter a number between 1 and 7.");
                 receptionistMenu(); // Return to receptionist menu
                 break;
             }
