@@ -1,5 +1,5 @@
 import java.io.*;
-import java.util.Scanner;
+import java.util.*;
 
 
 public class client_menu {
@@ -27,7 +27,6 @@ public class client_menu {
         System.out.println("\n=== Client Menu ===");
         byte option = 0;
         boolean validInput = false;
-
         while (!validInput) {
             try {
                 System.out.println("1. Login");

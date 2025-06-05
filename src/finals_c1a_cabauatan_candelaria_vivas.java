@@ -4,14 +4,14 @@ import java.io.*;
 
 public class finals_c1a_cabauatan_candelaria_vivas {
     // Constants for file paths used throughout the application
-    public static final String CLIENT_FILE = "CLIENT.txt";         // Stores client information
-    public static final String RESERVE_FILE = "RESERVE.txt";       // Stores reservation information
-    public static final String CHECKED_IN_FILE = "CHECKED_IN.txt"; // Stores checked-in guest information
-    public static final String CANCELLED_FILE = "CANCELLED.txt";   // Stores cancelled reservation information
-    public static final String HOTEL_STAFF_FILE = "HOTEL_STAFF.txt"; // Stores hotel staff information
+    private static final String CLIENT_FILE = "CLIENT.txt";         // Stores client information
+    private static final String RESERVE_FILE = "RESERVE.txt";       // Stores reservation information
+    private static final String CHECKED_IN_FILE = "CHECKED_IN.txt"; // Stores checked-in guest information
+    private static final String CANCELLED_FILE = "CANCELLED.txt";   // Stores cancelled reservation information
+    private static final String HOTEL_STAFF_FILE = "HOTEL_STAFF.txt"; // Stores hotel staff information
 
     // Scanner for user input in the main menu
-    public static Scanner mainMenu_scanner = new Scanner(System.in);
+    private static Scanner mainMenu_scanner = new Scanner(System.in);
 
 
     public static void main(String[] args) {
