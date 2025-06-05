@@ -3,11 +3,7 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 import java.io.*;
 
-/**
- * Reservation Creation class for the DLSL Hotel Reservation System.
- * This class handles the creation of reservations, including selecting dates,
- * choosing facilities, specifying guests, selecting meal options, and processing payments.
- */
+
 public class reserve_creation {
 
     // Client information from client_menu
@@ -27,7 +23,7 @@ public class reserve_creation {
     private static double finalTotal;   // Grand total (facilities + meals)
 
     // Constants
-    private static final String RESERVE_FILE = "RESERVE.txt"; // File to store reservations
+    private static final String RESERVE_FILE = "RESERVE.txt";
     private static final int TRANS_ID_LENGTH = 6;            // Length of random part of transaction ID
 
     // Scanner for user input
@@ -37,18 +33,13 @@ public class reserve_creation {
     private static final StringBuilder facilityDetails = new StringBuilder(); // Stores facility information
     private static final StringBuilder paymentDetails = new StringBuilder();  // Stores payment information
 
-    /**
-     * Main method for testing the reservation creation independently
-     * @param args Command line arguments (not used)
-     */
+    // main method for testing
     public static void main(String[] args) {
         reserveCreation(true);
     }
 
-    /**
-     * Verifies the client ID of the currently logged-in user
-     * Asks the user to re-enter their client ID for security purposes
-     */
+
+    // asks the user to re-enter client ID for security purposes
     private static void reEnterClientID() {
         System.out.print("For security, please re-enter your Client ID: ");
         String temp_clientId = reserve_scanner.nextLine().trim();
@@ -66,15 +57,10 @@ public class reserve_creation {
         }
     }
 
-    /**
-     * Handles the reservation creation process
-     * Collects reservation details, calculates costs, and saves the reservation
-     * 
-     * @param hotel_staff Boolean indicating if this method is called by hotel staff (true) or client (false)
-     */
+
+    // handles reservation creation process
+    // boolean hotel_staff indicates if hotel staff is creating a reservation for client
     public static void reserveCreation(boolean hotel_staff) {
-        // Initialize necessary files before starting
-        finals_c1a_cabauatan_candelaria_vivas.initializeFiles();
 
         // Reset StringBuilder objects for new reservation
         facilityDetails.setLength(0);
@@ -143,9 +129,16 @@ public class reserve_creation {
                     Date inputDate = format.parse(reserveDate); // parse input date string to Date object
                     Date today = new Date(); // get current date
 
-                    if (inputDate.before(today)) { // check if input date is before current date
-                        System.out.println("Date is in the past. Try again.");
-                    } else {
+                    // Check if date is in the past
+                    // also checks if date is within the same day
+                    if (inputDate.before(today)) {
+                        System.out.println("Date is in the past or within the same day. Try again.");
+                    }
+                    // Check if date is more than 2 years in advance
+                    else if (isMoreThanTwoYearsAhead(inputDate, today)) {
+                        System.out.println("Check-in date cannot be more than 2 years in advance. Try again.");
+                    }
+                    else {
                         isValid1 = true;
                     }
                 } catch (ParseException e) { // if input date is invalid
@@ -162,10 +155,16 @@ public class reserve_creation {
                 try {
                     Date outDate = format.parse(checkOutDate);
                     Date inDate = format.parse(reserveDate);
+                    Date today = new Date();
 
                     if (!outDate.after(inDate)) { // check if check-out date is after input date
-                        System.out.println("Check-out date must be valid.");
-                    } else {
+                        System.out.println("Check-out date must be after check-in date.");
+                    } 
+                    // Check if check-out date is more than 2 years in advance
+                    else if (isMoreThanTwoYearsAhead(outDate, today)) {
+                        System.out.println("Check-out date cannot be more than 2 years in advance. Try again.");
+                    }
+                    else {
                         isValid2 = true;
                     }
                 } catch (ParseException e) { // if input date is invalid
@@ -366,12 +365,7 @@ public class reserve_creation {
         }
     }
 
-    /**
-     * Generates a unique transaction ID in the format TR[DATE][RANDOM_NUMBER]
-     * 
-     * @return String The generated transaction ID
-     * @throws IOException If there's an error checking if the ID exists
-     */
+    // generates Transaction ID
     private static String generateTransactionId() throws IOException {
         // Get current date in MMddyyyy format
         Calendar calendar = Calendar.getInstance();
@@ -400,12 +394,8 @@ public class reserve_creation {
         return transId;
     }
 
-    /**
-     * Generates a random number string of specified length
-     * 
-     * @param length The length of the random number to generate
-     * @return String The generated random number
-     */
+
+    // generates random number to be used in transactoin ID
     private static String generateRandomNumber(int length) {
         Random random = new Random();
         StringBuilder sb = new StringBuilder();
@@ -418,13 +408,7 @@ public class reserve_creation {
         return sb.toString();
     }
 
-    /**
-     * Checks if a transaction ID already exists in the reservation database
-     * 
-     * @param transId The transaction ID to check
-     * @return boolean True if the transaction ID exists, false otherwise
-     * @throws IOException If there's an error reading the reservation file
-     */
+    // checks if generateed transaction ID already exists to prevent same transaction ID's
     private static boolean isTransIdExists(String transId) throws IOException {
         File file = new File(RESERVE_FILE);
 
@@ -452,10 +436,8 @@ public class reserve_creation {
         return false;
     }
 
-    /**
-     * Displays the available facility options and their details
-     * Shows room types, prices, and maximum number of guests
-     */
+
+    // Displays available facilities and their details
     public static void facilityOptions() {
         System.out.println("\n--- Available Facilities ---");
         System.out.println("Note: There is an additional ₱500.00 charge for every guest exceeding the maximum capacity.\n");
@@ -468,11 +450,8 @@ public class reserve_creation {
         System.out.println();
     }
 
-    /**
-     * Displays meal options and calculates the total cost based on selection
-     * 
-     * @return double The total cost of selected meals
-     */
+
+    // displays meal options and calculates meal expense
     public static double mealOptions() {
         System.out.println("\n--- Meal Options ---");
         System.out.println("Please select a meal package for your stay:");
@@ -551,16 +530,8 @@ public class reserve_creation {
     }
 
 
-    /**
-     * Records facility information and calculates costs
-     * 
-     * @param facilityName The name of the facility (e.g., Single Room, Double, etc.)
-     * @param guestNo The number of guests for this facility
-     * @param basePrice The base price of the facility
-     * @param additional Additional charges for extra guests
-     * @param totalAmount The total amount for the facility
-     * @param facilityNo The facility number (for multiple facility reservations)
-     */
+
+    // records reservation facility informatoin and calculates cost
     private static void facilityInfo(String facilityName, int guestNo,
                                     double basePrice, double additional, double totalAmount, int facilityNo) {
         // Add facility details to the StringBuilder
@@ -591,13 +562,7 @@ public class reserve_creation {
         System.out.println("Facility #" + facilityNo + " details recorded successfully.");
     }
 
-    /**
-     * Processes payment options and calculates amounts
-     * 
-     * @param paymentOption The selected payment option (A for 30% deposit, B for full payment)
-     * @param finalTotal The total amount for the reservation
-     * @param amountPaid The amount being paid now
-     */
+    // choose which payment options client wants to do
     private static void paymentOption(char paymentOption, double finalTotal, double amountPaid) {
         // Process based on payment option
         if (paymentOption == 'A') {
@@ -638,11 +603,22 @@ public class reserve_creation {
         }
     }
 
-    /**
-     * Saves the reservation details to the reservation file
-     * 
-     * @throws IOException If there's an error writing to the reservation file
-     */
+
+    // Helper method to check if a date is more than 2 years ahead of another date
+    private static boolean isMoreThanTwoYearsAhead(Date futureDate, Date baseDate) {
+        Calendar futureCal = Calendar.getInstance();
+        Calendar baseCal = Calendar.getInstance();
+        futureCal.setTime(futureDate);
+        baseCal.setTime(baseDate);
+
+        // Add 2 years to the base date
+        baseCal.add(Calendar.YEAR, 2);
+
+        // If future date is after base date + 2 years, it's more than 2 years ahead
+        return futureDate.after(baseCal.getTime());
+    }
+
+    // save reservation to RESERVE.txt
     private static void saveReserveToFile() throws IOException {
         try {
             // Open file for appending
@@ -687,7 +663,7 @@ public class reserve_creation {
 
         } catch (IOException e) {
             System.err.println("Error saving reservation: " + e.getMessage());
-            throw e; // Re-throw to be handled by caller
+            //throw e; // Re-throw to be handled by caller
         }
     }
 }

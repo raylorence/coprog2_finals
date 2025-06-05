@@ -1,11 +1,7 @@
 import java.io.*;
 import java.util.Scanner;
 
-/**
- * Client Menu class for the DLSL Hotel Reservation System.
- * This class handles all client-related operations including login, registration,
- * making reservations, viewing reservations, and requesting cancellations.
- */
+
 public class client_menu {
 
     // Scanner for user input in the client menu
@@ -18,22 +14,15 @@ public class client_menu {
 
     // Constants for file paths
     private static final String RESERVE_FILE = "RESERVE.txt";       // Stores reservation information
-    static final String CANCELLED_FILE = "CANCELLED.txt";           // Stores cancelled reservation information
     private static final String CHECK_IN_FILE = "CHECKED_IN.txt";   // Stores checked-in guest information
 
-    /**
-     * Main method for testing the client menu independently
-     * @param args Command line arguments (not used)
-     */
+    // main method for testing
     public static void main(String[] args) {
         clientMenu(false);
     }
 
-    /**
-     * Displays the client menu and handles user navigation
-     * 
-     * @param isClientLogin Boolean flag indicating whether a client is currently logged in
-     */
+    // Displays client menu
+    // boolean isClientLogin indicates if client is logged in or not
     public static void clientMenu(boolean isClientLogin) {
         System.out.println("\n=== Client Menu ===");
         byte option = 0;
@@ -41,7 +30,6 @@ public class client_menu {
 
         while (!validInput) {
             try {
-                // Display menu options
                 System.out.println("1. Login");
                 System.out.println("2. Register");
                 System.out.println("3. Make Reservation");
@@ -141,11 +129,8 @@ public class client_menu {
     }
 
 
-    /**
-     * Handles client requests for reservation cancellation
-     * This method allows clients to request cancellation for their reservations
-     * by providing the transaction ID and confirming with their PIN.
-     */
+
+    // Handles client reservation cancellation requests
     public static void clientCancellationRequest() {
         System.out.println("\n-----------------------------");
         System.out.println("== Cancellation Request ==");
@@ -188,11 +173,12 @@ public class client_menu {
                     Scanner fileScanner = new Scanner(reserveFile);
                     StringBuilder updatedContent = new StringBuilder();
 
-                    // Flags to track reservation status
+                    // boolean variables to track reservation status
                     boolean foundTransaction = false;  // Found matching Transaction ID
                     boolean foundClient = false;       // Found matching Client ID
                     boolean isCheckedIn = false;       // Reservation is checked-in
                     boolean reservationIsCheckedIn = false; // Found reservation is checked in
+                    boolean reservationFound = false;  // Track if we found the reservation at all
                     StringBuilder currentBlock = new StringBuilder(); // Current reservation block
 
                     // Read RESERVE.txt line by line
@@ -200,12 +186,12 @@ public class client_menu {
                         String line = fileScanner.nextLine();
                         currentBlock.append(line).append("\n");
 
-                        // Check if current line contains the Transaction ID we're looking for
+                        // Check if current line contains the Transaction ID
                         if (line.contains("Transaction ID: " + transIdReq)) {
                             foundTransaction = true;
                         }
 
-                        // Check if current line contains the Client ID we're looking for
+                        // Check if current line contains the Client ID
                         if (line.contains("Client ID: " + logged_clientID)) {
                             foundClient = true;
                         }
@@ -220,6 +206,9 @@ public class client_menu {
                             // Check if this reservation matches both Transaction ID and Client ID
                             boolean foundReservation = foundTransaction && foundClient;
                             if (foundReservation) {
+                                // Set flag to indicate that we found the reservation
+                                reservationFound = true;
+
                                 // Check if reservation is already checked-in
                                 if (isCheckedIn) {
                                     System.out.println("Reservation is checked in. Please contact the manager for cancellation.");
@@ -275,7 +264,7 @@ public class client_menu {
                     fileScanner.close();
 
                     // Check if we found the reservation
-                    if (!foundTransaction || !foundClient) {
+                    if (!reservationFound) {
                         System.out.println("Transaction ID not found in your reservations.");
                         System.out.println("Please check the Transaction ID and try again.");
                         return;
@@ -296,7 +285,7 @@ public class client_menu {
                                 Scanner checkedInScanner = new Scanner(checkedInFile);
                                 StringBuilder updatedCheckedInContent = new StringBuilder();
 
-                                // Flags to track reservation in CHECKED_IN.txt
+                                // boolean variables to track reservation in CHECKED_IN.txt
                                 boolean foundCheckedInTransaction = false;
                                 boolean foundCheckedInClient = false;
                                 boolean foundCheckedInReservation = false;
@@ -377,10 +366,8 @@ public class client_menu {
         }
     }
 
-    /**
-     * Displays a message to the client that they are already logged in
-     * and asks if they want to log out
-     */
+    // Diplays message that client is already logged in
+    // Asks the client if they want to log out or not
     public static void alreadyLoggedIn() {
         System.out.println("You are already logged in as " + logged_clientName + "!");
         System.out.print("Do you want to log out? (Y/N): ");
@@ -400,11 +387,11 @@ public class client_menu {
             switch (log_outChoice) {
                 case 'y': {
                     double_checkLogout();
-                    break; // Add break to prevent fall-through
+                    break;
                 }
                 case 'n': {
                     clientMenu(true);
-                    break; // Add break to prevent fall-through
+                    break;
                 }
                 default: {
                     System.out.println("Please enter a valid option (Y/N)!");
@@ -419,10 +406,7 @@ public class client_menu {
         }
     }
 
-    /**
-     * Double checks if the user wants to log out
-     * Provides a confirmation step to prevent accidental logout
-     */
+    // asks client if they are sure when logging out
     public static void double_checkLogout() {
         System.out.print("Are you sure you want to log out? (Y/N): ");
 
@@ -466,11 +450,7 @@ public class client_menu {
         }
     }
 
-    /**
-     * Asks the client if they want to log in with their newly created account
-     * 
-     * @return boolean True if client wants to login, false otherwise
-     */
+    // asks if client wants to login with their newly registered account
     public static boolean loginWithNewAccount() {
         String input;
         char log_inChoice;

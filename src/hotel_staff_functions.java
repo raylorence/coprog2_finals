@@ -5,18 +5,13 @@ import java.util.Date;
 import java.util.Scanner;
 import java.util.InputMismatchException;
 
-/**
- * Hotel Staff Functions class for the DLSL Hotel Reservation System.
- * This class handles all hotel staff operations including login, viewing client information,
- * managing reservations, and checking in guests.
- */
+
 public class hotel_staff_functions {
     // Constants for file paths
-    static final String CLIENT_FILE = "CLIENT.txt";         // Stores client information
-    static final String CHECKED_IN_FILE = "CHECKED_IN.txt"; // Stores checked-in guest information
-    static final String CANCELLED_FILE = "CANCELLED.txt";   // Stores cancelled reservation information
-    static final String RESERVE_FILE = "RESERVE.txt";       // Stores reservation information
-    static final String HOTEL_STAFF_FILE = "HOTEL_STAFF.txt"; // Stores hotel staff information
+    private static final String CLIENT_FILE = "CLIENT.txt";
+    private static final String CHECKED_IN_FILE = "CHECKED_IN.txt";
+    private static final String RESERVE_FILE = "RESERVE.txt";
+    private static final String HOTEL_STAFF_FILE = "HOTEL_STAFF.txt";
 
     // Scanner for user input in the staff functions
     private static final Scanner staff_scanner = new Scanner(System.in);
@@ -27,10 +22,7 @@ public class hotel_staff_functions {
     public static boolean isManager;       // Indicates whether the logged-in staff is a manager
 
 
-    /**
-     * Displays the menu for viewing client information
-     * Allows staff to search for specific clients or view all clients
-     */
+    // Displays menu for viewing client information
     public static void viewClientInfoMenu() {
         byte option = 0;
         boolean validInput = false;
@@ -78,10 +70,7 @@ public class hotel_staff_functions {
         }
     }
 
-    /**
-     * Handles the process of searching for a specific client
-     * Prompts for client ID and displays the client's information
-     */
+    // Handles process of searching for specific client
     private static void searchForClient() {
         System.out.print("Enter Client ID (or type 'exit' to cancel): ");
         String clientId = staff_scanner.nextLine().trim();
@@ -117,10 +106,7 @@ public class hotel_staff_functions {
         viewClientInfoMenu();
     }
 
-    /**
-     * Reads CLIENT.txt and displays all client data
-     * Used by staff to view a list of all registered clients
-     */
+    // Displays a list of all registered clients
     public static void viewClientInformationList() {
         try (BufferedReader reader = new BufferedReader(new FileReader(CLIENT_FILE))) {
             System.out.println("\n=== CLIENT INFORMATION ===");
@@ -157,11 +143,8 @@ public class hotel_staff_functions {
         viewClientInfoMenu();
     }
 
-    /**
-     * Reads CLIENT.txt and displays a specific client's data based on their client ID
-     * 
-     * @param clientId The client ID to search for
-     */
+
+    // Displays specific client's data using client ID
     public static void viewClientInfo(String clientId) {
         try (BufferedReader reader = new BufferedReader(new FileReader(CLIENT_FILE))) {
             String line;
@@ -197,11 +180,7 @@ public class hotel_staff_functions {
         }
     }
 
-    /**
-     * Displays the menu for viewing reservation records
-     * Allows staff to search for specific reservations, view a client's reservations,
-     * or view all reservations
-     */
+    // Displays menu for viewing reservation records
     public static void viewReservationMenu() {
         byte option = 0;
         boolean validInput = false;
@@ -258,10 +237,8 @@ public class hotel_staff_functions {
         viewReservationMenu();
     }
 
-    /**
-     * Searches for a reservation by Transaction ID
-     * Displays the reservation details if found
-     */
+
+    // Serach for a specific reservation's details
     public static void searchForReservation() {
         System.out.print("Enter Transaction ID to search (or type 'exit' to cancel): ");
         String transactionId = staff_scanner.nextLine().trim();
@@ -323,12 +300,7 @@ public class hotel_staff_functions {
         }
     }
 
-    /**
-     * Views all reservations for a specific client by Client ID
-     * 
-     * @param clientId The client ID to search for (if empty, will prompt for input)
-     * @param staff Boolean indicating if this method is called by staff (true) or client (false)
-     */
+    // view all reservations for a specific client
     public static void viewClientReservations(String clientId, boolean staff) {
         // If called by staff, prompt for client ID
         if (staff) {
@@ -417,10 +389,8 @@ public class hotel_staff_functions {
         }
     }
 
-    /**
-     * Reads and prints all reservation records from RESERVE.txt
-     * Displays a count of total reservations
-     */
+
+    // Displays all reservation records
     public static void viewReservationRecords() {
         try (BufferedReader reader = new BufferedReader(new FileReader(RESERVE_FILE))) {
             System.out.println();
@@ -457,19 +427,14 @@ public class hotel_staff_functions {
 
 
 
-    /**
-     * Main method for testing the hotel staff functions independently
-     * @param args Command line arguments (not used)
-     */
+
+    // main method for testing purposes
     public static void main(String[] args) {
         staffLoginMenu();
     }
 
-    /**
-     * Displays the hotel staff login menu and handles user navigation
-     * 
-     * @return boolean True if login is successful, false otherwise
-     */
+
+    // displays staff login menu
     public static boolean staffLoginMenu() {
         byte choice = 0;
         boolean validInput = false;
@@ -511,12 +476,7 @@ public class hotel_staff_functions {
         }
     }
 
-    /**
-     * Handles the staff login process
-     * Prompts for staff ID and PIN, then authenticates against the staff database
-     * 
-     * @return boolean True if login is successful, false otherwise
-     */
+    // handles staff login process
     public static boolean staffLogin() {
         System.out.println("\n=== Staff Login ===");
 
@@ -554,9 +514,9 @@ public class hotel_staff_functions {
             return false;
         }
 
-        // Validate PIN format (should be 4 digits)
-        if (!pin.matches("\\d{4}")) {
-            System.out.println("Invalid PIN format. Staff PIN should be 4 digits.");
+        // Validate PIN format (should be 6 digits)
+        if (!pin.matches("\\d{6}")) {
+            System.out.println("Invalid PIN format. Staff PIN should be 6 digits.");
             System.out.println("Please try again or contact system administrator.");
 
             // Give user option to retry or return to menu
@@ -595,13 +555,8 @@ public class hotel_staff_functions {
         }
     }
 
-    /**
-     * Authenticates the staff by checking if the provided credentials match the stored data
-     * 
-     * @param staffId The staff ID to authenticate
-     * @param pin The PIN to authenticate
-     * @return boolean True if authentication is successful, false otherwise
-     */
+
+    // Authenticates staff by checking if entered credentials match stored data
     public static boolean authenticateStaff(String staffId, String pin) {
         try (Scanner fileScanner = new Scanner(new File(HOTEL_STAFF_FILE))) {
             while (fileScanner.hasNextLine()) {
@@ -644,12 +599,7 @@ public class hotel_staff_functions {
         return false;
     }
 
-    /**
-     * Retrieves the name of the staff with the given staff ID
-     * 
-     * @param staffId The staff ID to look up
-     * @return String The staff's name, or "Staff" if not found
-     */
+    // get staff name with given staff ID
     public static String getStaffName(String staffId) {
         try (Scanner fileScanner = new Scanner(new File(HOTEL_STAFF_FILE))) {
             while (fileScanner.hasNextLine()) {
@@ -674,11 +624,7 @@ public class hotel_staff_functions {
         return "Staff";
     }
 
-    /**
-     * Displays the menu for viewing checked-in reservations
-     * Allows staff to search for specific checked-in reservations, view a client's checked-in reservations,
-     * or view all checked-in reservations
-     */
+    // Displays menu for viewing checked-in reservations
     public static void viewCheckedInMenu() {
         byte option = 0;
         boolean validInput = false;
@@ -735,10 +681,8 @@ public class hotel_staff_functions {
         viewCheckedInMenu();
     }
 
-    /**
-     * Searches for a checked-in reservation by Transaction ID
-     * Displays the reservation details if found
-     */
+
+    // Searches and displays a specific checked-in reservation
     public static void searchForCheckedInReservation() {
         System.out.print("Enter Transaction ID to search (or type 'exit' to cancel): ");
         String transactionId = staff_scanner.nextLine().trim();
@@ -806,10 +750,7 @@ public class hotel_staff_functions {
         }
     }
 
-    /**
-     * Views all checked-in reservations for a specific client by Client ID
-     * Displays the checked-in reservation details if found
-     */
+    // View all checked-in reservations for a specific client
     public static void viewClientsCheckInReservation() {
         System.out.print("Please enter the Client ID to search for (or type 'exit' to cancel): ");
         String clientId = staff_scanner.nextLine().trim();
@@ -900,10 +841,7 @@ public class hotel_staff_functions {
         }
     }
 
-    /**
-     * Reads and prints all checked-in reservation records from CHECKED_IN.txt
-     * Displays a count of total checked-in reservations
-     */
+    // Displays all checked-in reservations
     public static void viewCheckedInReservations() {
         try (BufferedReader reader = new BufferedReader(new FileReader(CHECKED_IN_FILE))) {
             System.out.println();
@@ -939,10 +877,7 @@ public class hotel_staff_functions {
         }
     }
 
-    /**
-     * Parses and sorts reservation records based on check-in date
-     * Displays reservations in chronological order
-     */
+    // Handles sorting process by date from most recent (bottom) to oldest (top)
     public static void sortReservationsByDate() {
         String[] reservations = new String[100]; // Array to store reservation blocks
         int count = 0; // Counter for number of reservations
@@ -1028,14 +963,7 @@ public class hotel_staff_functions {
         System.out.println("\nTotal reservations sorted: " + count);
     }
 
-    /**
-     * Extracts the check-in date from a reservation block
-     * 
-     * @param reservation The reservation text block
-     * @param sdf The SimpleDateFormat to use for parsing
-     * @return Date object representing the check-in date, or null if not found
-     * @throws ParseException If the date string cannot be parsed
-     */
+    // parses date which is used by sortReservationsByDate method
     private static Date extractCheckInDate(String reservation, SimpleDateFormat sdf) throws ParseException {
         String key = "Check-in Date: ";
         String[] lines = reservation.split("\n");
@@ -1054,10 +982,7 @@ public class hotel_staff_functions {
         return null;
     }
 
-    /**
-     * Identifies and displays reservations with remaining balance
-     * Helps staff identify guests who need to make payments upon check-in
-     */
+    // Filters reservations with remaining balance from most recent (bottom) to oldest (top)
     public static void filterReservationsWithBalance() {
         String[] reservations = new String[100]; // Array to store reservation blocks
         double[] withBalances = new double[100]; // Array to store balance amounts
@@ -1148,10 +1073,8 @@ public class hotel_staff_functions {
         }
     }
 
-    /**
-     * Checks in a guest based on Transaction ID and Client ID
-     * Updates the reservation status and copies it to CHECKED_IN.txt
-     */
+    // Checks in a guest based on transaction ID and Client ID
+    // Updates reservation in RESERVE.txt and copies it to CHECKED_IN.txt
     public static void checkInGuest() {
         System.out.print("Enter Transaction ID (or type 'exit' to cancel): ");
         String transactionId = staff_scanner.nextLine().trim();

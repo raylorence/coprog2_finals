@@ -2,36 +2,24 @@ import java.io.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-/**
- * Manager Menu class for the DLSL Hotel Reservation System.
- * This class provides functionality for hotel managers, including all receptionist capabilities
- * plus the ability to cancel reservations.
- */
+
 public class manager_menu {
 
     // Constants for file paths
-    static final String CLIENT_FILE = "CLIENT.txt";         // Stores client information
-    static final String RESERVATION_FILE = "RESERVATION.txt"; // Legacy file name (not used)
-    static final String CHECK_IN_FILE = "CHECKED_IN.txt";   // Stores checked-in guest information
-    static final String CANCELLED_FILE = "CANCELLED.txt";   // Stores cancelled reservation information
-    static final String RESERVE_FILE = "RESERVE.txt";       // Stores reservation information
+    private static final String CHECK_IN_FILE = "CHECKED_IN.txt";
+    private static final String CANCELLED_FILE = "CANCELLED.txt";   // Stores cancelled reservation information
+    private static final String RESERVE_FILE = "RESERVE.txt";
 
     // Scanner for user input in the manager menu
     private static final Scanner manager_scanner = new Scanner(System.in);
 
-    /**
-     * Main method for testing the manager menu independently
-     * @param args Command line arguments (not used)
-     */
+    // main method for testing
     public static void main(String[] args) {
         managerMenu();
     }
 
-    /**
-     * Displays the manager menu and handles user navigation
-     * Provides options for viewing client information, managing reservations,
-     * and cancelling reservations
-     */
+
+    // Displays manager menu
     public static void managerMenu() {
         try {
             byte option = 0;
@@ -156,6 +144,7 @@ public class manager_menu {
         }
     }
 
+
     /**
      * Cancels a reservation based on Transaction ID and Client ID
      * 
@@ -171,9 +160,9 @@ public class manager_menu {
      *    - Moves the reservation to CANCELLED.txt
      *    - Removes the reservation from RESERVE.txt
      *    - If checked-in, also removes from CHECKED_IN.txt
-     * 
-     * @throws IOException If there's an error reading from or writing to files
+     *
      */
+
     public static void cancelReservation() throws IOException {
         System.out.println("\n=== Cancel Reservation ===");
 

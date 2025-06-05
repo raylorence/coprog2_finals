@@ -1,11 +1,7 @@
 import java.util.*;
 import java.io.*;
 
-/**
- * Main class for the DLSL Hotel Reservation System.
- * This class serves as the entry point for the application and provides the main menu
- * for users to navigate to different parts of the system.
- */
+
 public class finals_c1a_cabauatan_candelaria_vivas {
     // Constants for file paths used throughout the application
     public static final String CLIENT_FILE = "CLIENT.txt";         // Stores client information
@@ -17,18 +13,11 @@ public class finals_c1a_cabauatan_candelaria_vivas {
     // Scanner for user input in the main menu
     public static Scanner mainMenu_scanner = new Scanner(System.in);
 
-    /**
-     * Main method - entry point of the application
-     * @param args Command line arguments (not used)
-     */
+
     public static void main(String[] args) {
         homeMenu();
     }
 
-    /**
-     * Displays the home menu and handles user navigation
-     * This is the main navigation hub of the application
-     */
     public static void homeMenu() {
         // Initialize necessary files before starting
         initializeFiles();
@@ -80,10 +69,7 @@ public class finals_c1a_cabauatan_candelaria_vivas {
         }
     }
 
-    /**
-     * Initializes all necessary files for the application
-     * Creates the files if they don't exist
-     */
+    // Initializes all files necessary
     public static void initializeFiles() {
         try {
             // Create files if they don't exist
@@ -97,10 +83,7 @@ public class finals_c1a_cabauatan_candelaria_vivas {
         }
     }
 
-    /**
-     * Handles the exit process with confirmation
-     * Asks the user to confirm before exiting the application
-     */
+    // Asks the user before exiting program
     private static void exitProgram() {
         char answer;
         while (true) {

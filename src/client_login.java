@@ -1,38 +1,27 @@
 import java.io.*;
 import java.util.*;
 
-/**
- * Client Login class for the DLSL Hotel Reservation System.
- * This class handles client authentication, verifying credentials against the client database.
- */
+
 public class client_login {
 
     // Constants and variables
-    private static final String CLIENT_FILE = finals_c1a_cabauatan_candelaria_vivas.CLIENT_FILE; // Path to client database file
+    private static final String CLIENT_FILE = "CLIENT.txt";
     private static final Scanner client_login_scanner = new Scanner(System.in); // Scanner for user input
-    public static String pin; // Stores PIN temporarily
 
-    /**
-     * Main method for testing the client login independently
-     * @param args Command line arguments (not used)
-     */
+    // main method for testing
     public static void main(String[] args) {
         boolean login = loginMenu();
-        System.out.println("Login status: " + (login ? "Successful" : "Failed"));
+        System.out.println("Login status: " + (login ? "Successful" : "Failed")); // debugging purposes
     }
 
-    /**
-     * Displays the login menu and handles user navigation
-     * 
-     * @return boolean True if login is successful, false otherwise
-     */
+
+    //Displays the login menu and handles user navigation
     public static boolean loginMenu() {
         byte choice = 0;
         boolean validInput = false;
 
         while (!validInput) {
             try {
-                // Display menu options
                 System.out.println("\n=== Client Login Menu ===");
                 System.out.println("1. Login");
                 System.out.println("2. Exit to client menu");
@@ -67,12 +56,7 @@ public class client_login {
         }
     }
 
-    /**
-     * Handles the client login process
-     * Prompts for client ID and PIN, then authenticates against the client database
-     * 
-     * @return boolean True if login is successful, false otherwise
-     */
+    // Handles client login process
     public static boolean clientLogin() {
         System.out.println("\n=== Client Login ===");
 
@@ -93,6 +77,7 @@ public class client_login {
             return false;
         }
 
+
         // Get PIN
         System.out.print("Enter PIN (or type 'exit' to cancel): ");
         String pin = client_login_scanner.nextLine().trim();
@@ -106,7 +91,7 @@ public class client_login {
         // Validate PIN format (should be 6 digits)
         if (!pin.matches("\\d{6}")) {
             System.out.println("Invalid PIN format. PIN should be 6 digits.");
-            System.out.println("Please try again or contact support if you forgot your PIN.");
+            System.out.println("Please try again or contact hotel staff if you forgot your PIN.");
             return false;
         }
 
@@ -128,13 +113,8 @@ public class client_login {
         }
     }
 
-    /**
-     * Authenticates the client by checking if the provided credentials match the stored data
-     * 
-     * @param clientId The client ID to authenticate
-     * @param pin The PIN to authenticate
-     * @return boolean True if authentication is successful, false otherwise
-     */
+
+    // Authenticates the client by checking if the provided client ID and PIN match stored data
     public static boolean authenticate(String clientId, String pin) {
         try (Scanner fileScanner = new Scanner(new File(CLIENT_FILE))) {
             while (fileScanner.hasNextLine()) {
@@ -165,12 +145,8 @@ public class client_login {
         return false;
     }
 
-    /**
-     * Retrieves the name of the client with the given client ID
-     * 
-     * @param clientId The client ID to look up
-     * @return String The client's name, or "Guest" if not found
-     */
+
+    // Gets client name with given client ID, output guest if not found
     public static String getClientName(String clientId) {
         try (Scanner fileScanner = new Scanner(new File(CLIENT_FILE))) {
             while (fileScanner.hasNextLine()) {

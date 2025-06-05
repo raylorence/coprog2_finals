@@ -3,16 +3,11 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Client Registration class for the DLSL Hotel Reservation System.
- * This class handles the registration of new clients, including collecting and validating
- * client information, generating a unique client ID, and saving the client information
- * to the client database.
- */
+
 public class client_register {
 
     // Constants and variables
-    private static final String CLIENT_FILE = finals_c1a_cabauatan_candelaria_vivas.CLIENT_FILE; // Path to client database file
+    private static final String CLIENT_FILE = "CLIENT.txt";
     private static final int CLIENT_ID_LENGTH = 8; // Length of the random part of client ID
 
     // Regular expression patterns for validation
@@ -31,29 +26,20 @@ public class client_register {
     private static String PIN;          // Client's 6-digit PIN
 
 
-    /**
-     * Main method for testing the client registration independently
-     * @param args Command line arguments (not used)
-     */
+    // main method for testing
     public static void main(String[] args) {
         clientRegistration();
     }
 
-    /**
-     * Handles the client registration process
-     * Collects client information, validates it, generates a client ID,
-     * and saves the information to the client database
-     */
+    // handles client registration
     public static void clientRegistration() {
-        // Initialize necessary files before starting
-        finals_c1a_cabauatan_candelaria_vivas.initializeFiles();
 
         try {
             System.out.println("\n=== Client Registration ===");
             System.out.println("Welcome to the DLSL Hotel client registration system.");
             System.out.println("Please provide the following information to create your account.");
 
-            // Collect client information (all fields are required for first-time registration)
+            // Collect client information (all boolean values are required for first-time registration)
             registerClient(false, true, true, true, true, true);
 
             // Verify the information with the client
@@ -81,17 +67,8 @@ public class client_register {
         }
     }
 
-    /**
-     * Collects and validates client information
-     * 
-     * @param retry Indicates if this is a retry after validation failure
-     * @param name_change Indicates if name information should be collected
-     * @param address_change Indicates if address information should be collected
-     * @param email_change Indicates if email information should be collected
-     * @param phone_change Indicates if phone information should be collected
-     * @param PIN_change Indicates if PIN information should be collected
-     * @throws IOException If there's an error during the registration process
-     */
+    // Collects and validates client information
+    // boolean variables are used to indicate whether client wants to change something specific or everything
     private static void registerClient(boolean retry, boolean name_change, boolean address_change, 
                                       boolean email_change, boolean phone_change, boolean PIN_change) throws IOException {
         // Display appropriate header based on whether this is initial registration or a retry
@@ -100,7 +77,6 @@ public class client_register {
         } else {
             System.out.println("\nPlease update the requested information:");
         }
-
 
 
         if (name_change) {
@@ -178,7 +154,7 @@ public class client_register {
                         continue;
                     }
 
-                    if (rePIN) {
+                    if (rePIN) { // executes when program asks for re-input
                         if (PIN.equals(PINnum)) {
                             validPin = true;
                         } else {
@@ -205,7 +181,6 @@ public class client_register {
 
                     PIN = PINnum;
 
-
                     if (!PINnum.matches("\\d{6}")) {
                         System.out.println("PIN must be 6 digits.");
                         PIN = "";
@@ -220,12 +195,8 @@ public class client_register {
 
     }
 
-    /**
-     * Validates an email address against a standard email pattern
-     * 
-     * @param email The email address to validate
-     * @return boolean True if the email is valid, false otherwise
-     */
+
+    // validates email address
     private static boolean isValidEmail(String email) {
         if (email == null || email.trim().isEmpty()) {
             System.out.println("Email cannot be empty.");
@@ -242,12 +213,8 @@ public class client_register {
         return isValid;
     }
 
-    /**
-     * Validates a Philippine phone number (must start with 09 and have 11 digits total)
-     * 
-     * @param number The phone number to validate
-     * @return boolean True if the phone number is valid, false otherwise
-     */
+
+    // Valdates a Philippine phone number
     private static boolean isValidPhoneNumber(String number) {
         if (number == null || number.trim().isEmpty()) {
             System.out.println("Phone number cannot be empty.");
@@ -265,12 +232,7 @@ public class client_register {
         return isValid;
     }
 
-    /**
-     * Generates a unique client ID in the format CL[YEAR][RANDOM_NUMBER]
-     * 
-     * @return String The generated client ID
-     * @throws IOException If there's an error checking if the ID exists
-     */
+    // generates client iD
     private static String generateClientId() throws IOException {
         // Get current year
         String year = String.valueOf(Calendar.getInstance().get(Calendar.YEAR));
@@ -297,11 +259,7 @@ public class client_register {
         return clientId;
     }
 
-    /**
-     * Generates a random number string of specified length
-     * 
-     * @return String The generated random number
-     */
+   // generates random number to be used for client ID
     private static String generateRandomNumber() {
         Random random = new Random();
         StringBuilder sb = new StringBuilder();
@@ -314,13 +272,7 @@ public class client_register {
         return sb.toString();
     }
 
-    /**
-     * Checks if a client ID already exists in the client database
-     * 
-     * @param clientId The client ID to check
-     * @return boolean True if the client ID exists, false otherwise
-     * @throws IOException If there's an error reading the client file
-     */
+    // check if client ID already exists to prevent same client ID
     private static boolean isClientIdExists(String clientId) throws IOException {
         File file = new File(CLIENT_FILE);
 
@@ -348,18 +300,8 @@ public class client_register {
         return false; 
     }
 
-    /**
-     * Displays client information and asks for confirmation
-     * If information is incorrect, allows the client to change specific fields
-     * 
-     * @param last_name Client's last name
-     * @param first_name Client's first name
-     * @param address Client's address
-     * @param email Client's email
-     * @param phoneNumber Client's phone number
-     * @param PIN Client's PIN
-     * @return boolean True if information is confirmed, false otherwise
-     */
+
+    // asks user for further confirmation of information in accordance with String variables
     private static boolean doubleCheck(String last_name, String first_name, String address, String email, String phoneNumber, String PIN) {
         // Display client information for review
         System.out.println("--------------------------");
@@ -412,10 +354,7 @@ public class client_register {
         }
     }
 
-    /**
-     * Allows the client to select which information to change
-     * Calls registerClient with appropriate parameters based on selection
-     */
+    // allows the user to select which information to change
     private static void changeWhichClient() {
         byte choice = 0;
         boolean validInput = false;
@@ -494,18 +433,8 @@ public class client_register {
         }
     }
 
-    /**
-     * Saves client information to the client database file
-     * 
-     * @param last_name Client's last name
-     * @param first_name Client's first name
-     * @param address Client's address
-     * @param email Client's email
-     * @param phoneNumber Client's phone number
-     * @param clientId Client's ID
-     * @param PIN Client's PIN
-     * @throws IOException If there's an error writing to the client file
-     */
+
+    // Saves client information to CLIENT.txt
     private static void saveClientToFile(String last_name, String first_name, String address, 
                                         String email, String phoneNumber, String clientId, 
                                         String PIN) throws IOException {
@@ -531,7 +460,7 @@ public class client_register {
             System.out.println("Client information saved successfully.");
         } catch (IOException e) {
             System.err.println("Error saving client information: " + e.getMessage());
-            throw e; // Re-throw to be handled by caller
+            //throw e; // Re-throw just to be handled by caller
         }
     }
 }
