@@ -15,7 +15,7 @@ public class client_login {
     }
 
 
-    //Displays the login menu and handles user navigation
+    //Displays the login menu and handles user navigation - redundant as it is replaced by clientLogin()
     public static boolean loginMenu() {
         byte choice = 0;
         boolean validInput = false;
