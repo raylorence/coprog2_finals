@@ -2,13 +2,15 @@
 ## Instructions and Prerequisites
 
 ### Installation
-1. Ensure Java is installed on your system.
+1. Ensure a Java IDE is installed on your system.
 
 2. Download the DLSL Hotel Reservation System files to your computer.
 
 3. Ensure all data and java files exist.
 
 4. Navigate to the directory containing the program files.
+
+5. Use preffered Java IDE and open project folder.
 
 ### Running the Program
 1. Compile the Java files (if not already compiled):
