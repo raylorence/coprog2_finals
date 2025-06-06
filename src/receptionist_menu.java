@@ -3,12 +3,6 @@ import java.util.*;
 
 public class receptionist_menu {
 
-    // Constants for file paths
-    private static final String CLIENT_FILE = "CLIENT.txt";
-    private static final String RESERVE_FILE = "RESERVE.txt";
-    private static final String CHECKED_IN_FILE = "CHECKED_IN.txt";
-
-    // Scanner for user input in the receptionist menu
     private static final Scanner receptionist_scanner = new Scanner(System.in);
 
     // displays receptionist menu

@@ -128,7 +128,7 @@ public class manager_menu {
     }
 
 
-    /**
+    /*
      * Cancels a reservation based on Transaction ID and Client ID
      * 
      * This method performs the following operations:
